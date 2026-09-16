@@ -1,6 +1,3 @@
-# Part-15 | Chapter 11 | MCQ 141–150
-# Chapter 11: প্রাত্যহিক জীবনে তড়িৎ
-
 import os
 import django
 
@@ -9,144 +6,270 @@ django.setup()
 
 from core.models import Quiz, Question, Option, Chapter
 
-target_chapter = Chapter.objects.get(id=37)
+target_chapter = Chapter.objects.get(id=60)
 quiz_instance = Quiz.objects.get(chapter=target_chapter)
 
 questions_data = [
+
     {
-        "serial": 141,
-        "text": "একটি বৈদ্যুতিক যন্ত্র দীর্ঘ সময় অপ্রয়োজনে চালু রাখলে কী হবে?",
+        "serial_number": 121,
+        "text": "Choose the correctly punctuated sentence: \"When I reached the station I found that the train had already left.\"",
         "options": [
-            {"text": "ক) তড়িৎ শক্তির অপচয় হবে", "is_correct": True},
-            {"text": "খ) তড়িৎ শক্তির ব্যবহার শূন্য হবে", "is_correct": False},
-            {"text": "গ) যন্ত্রটি কোনো শক্তি ব্যবহার করবে না", "is_correct": False},
-            {"text": "ঘ) বিদ্যুৎ উৎপাদন স্বয়ংক্রিয়ভাবে বেড়ে যাবে", "is_correct": False}
+            {"text": "ক) When I reached the station, I found that the train had already left.", "is_correct": True},
+            {"text": "খ) When I reached the station I found, that the train had already left.", "is_correct": False},
+            {"text": "গ) When I reached, the station I found that the train had already left.", "is_correct": False},
+            {"text": "ঘ) When I reached the station; I found that the train had already left.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। বৈদ্যুতিক যন্ত্র চালু থাকলে সেটি তড়িৎ শক্তি ব্যবহার করে। তাই অপ্রয়োজনে দীর্ঘ সময় চালু রাখলে শক্তির অপচয় হয়। খ) চালু থাকা অবস্থায় শক্তির ব্যবহার শূন্য হয় না। গ) যন্ত্র চালু থাকলে শক্তি ব্যবহার করে। ঘ) কোনো যন্ত্র অপ্রয়োজনে চালু রাখলে বিদ্যুৎ উৎপাদন স্বয়ংক্রিয়ভাবে বাড়ে না।"
+        "explanation": "<strong>সঠিক উত্তর: ক) When I reached the station, I found that the train had already left.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>When I reached the station</strong> একটি introductory dependent clause। এটি main clause-এর আগে এসেছে, তাই clause-এর শেষে comma বসেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে <strong>found that</strong>-এর মাঝে অপ্রয়োজনীয় comma। গ)-তে <strong>reached the station</strong>-এর মধ্যে ভুল comma। ঘ)-তে dependent clause ও main clause-এর মাঝে semicolon ব্যবহার করা হয়েছে, যা এখানে উপযুক্ত নয়।"
     },
+
     {
-        "serial": 142,
-        "text": "একটি বৈদ্যুতিক বাতির ক্ষমতা কম হলেও যদি সেটি প্রয়োজনের চেয়ে অনেক বেশি সময় জ্বালানো হয়, তাহলে কী হতে পারে?",
+        "serial_number": 122,
+        "text": "Choose the correctly punctuated sentence: \"Although he was very poor he never asked anyone for help.\"",
         "options": [
-            {"text": "ক) মোট তড়িৎ শক্তির ব্যবহার বেড়ে যেতে পারে", "is_correct": True},
-            {"text": "খ) শক্তির ব্যবহার অবশ্যই শূন্য হবে", "is_correct": False},
-            {"text": "গ) বাতির ক্ষমতা স্বয়ংক্রিয়ভাবে শূন্য হবে", "is_correct": False},
-            {"text": "ঘ) বাতি কোনো তড়িৎ শক্তি ব্যবহার করবে না", "is_correct": False}
+            {"text": "ক) Although he was very poor, he never asked anyone for help.", "is_correct": True},
+            {"text": "খ) Although he was very poor he, never asked anyone for help.", "is_correct": False},
+            {"text": "গ) Although he was, very poor he never asked anyone for help.", "is_correct": False},
+            {"text": "ঘ) Although he was very poor; he never asked anyone for help.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। তড়িৎ শক্তি = ক্ষমতা × সময়। তাই ক্ষমতা কম হলেও ব্যবহারের সময় অনেক বেড়ে গেলে মোট শক্তি ব্যবহার বেড়ে যেতে পারে। খ) বাতি জ্বললে শক্তি ব্যবহার হবেই। গ) দীর্ঘ সময় জ্বালালে ক্ষমতা নিজে থেকে শূন্য হয় না। ঘ) চালু থাকা বাতি তড়িৎ শক্তি ব্যবহার করে।"
+        "explanation": "<strong>সঠিক উত্তর: ক) Although he was very poor, he never asked anyone for help.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>Although he was very poor</strong> হলো introductory concessive clause। Main clause-এর আগে থাকায় এর শেষে comma বসে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে subject ও adverb-এর মাঝে ভুল comma। গ)-তে <strong>was very poor</strong>-এর মধ্যে ভুল comma। ঘ)-তে semicolon-এর পরিবর্তে comma প্রয়োজন।"
     },
+
     {
-        "serial": 143,
-        "text": "বাড়ির বৈদ্যুতিক যন্ত্রগুলো সাধারণত সমান্তরাল সংযোগে যুক্ত করার একটি গুরুত্বপূর্ণ সুবিধা কী?",
+        "serial_number": 123,
+        "text": "Choose the correctly punctuated sentence: \"If you work hard you will certainly succeed in life.\"",
         "options": [
-            {"text": "ক) একটি যন্ত্র বন্ধ থাকলেও অন্য যন্ত্রগুলো চলতে পারে", "is_correct": True},
-            {"text": "খ) একটি যন্ত্র নষ্ট হলে সব যন্ত্র অবশ্যই বন্ধ হয়ে যায়", "is_correct": False},
-            {"text": "গ) সব যন্ত্রে তড়িৎ প্রবাহ একই থাকে", "is_correct": False},
-            {"text": "ঘ) কোনো যন্ত্রের জন্য আলাদা নিয়ন্ত্রণের প্রয়োজন হয় না", "is_correct": False}
+            {"text": "ক) If you work hard, you will certainly succeed in life.", "is_correct": True},
+            {"text": "খ) If you work, hard you will certainly succeed in life.", "is_correct": False},
+            {"text": "গ) If you work hard you, will certainly succeed in life.", "is_correct": False},
+            {"text": "ঘ) If you work hard; you will certainly succeed in life.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। বাড়ির যন্ত্রগুলো সমান্তরালভাবে যুক্ত থাকায় প্রতিটি শাখা স্বাধীনভাবে কাজ করতে পারে। তাই একটি যন্ত্র বন্ধ বা নষ্ট হলেও অন্য যন্ত্রগুলো চলতে পারে। খ) এটি সিরিজ সংযোগের বৈশিষ্ট্য। গ) সমান্তরাল সংযোগে সব শাখায় তড়িৎ প্রবাহ একই হওয়া আবশ্যক নয়। ঘ) বরং প্রতিটি যন্ত্র আলাদাভাবে নিয়ন্ত্রণ করা যায়।"
+        "explanation": "<strong>সঠিক উত্তর: ক) If you work hard, you will certainly succeed in life.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>If you work hard</strong> একটি introductory conditional clause। Main clause-এর আগে conditional clause থাকলে তার পরে comma বসে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে <strong>work hard</strong>-এর মধ্যে ভুল comma। গ)-তে subject ও verb-এর মাঝে ভুল comma। ঘ)-তে semicolon ব্যবহার করা হয়েছে, যা introductory dependent clause-এর পরে সঠিক নয়।"
     },
+
     {
-        "serial": 144,
-        "text": "বাড়ির বৈদ্যুতিক বর্তনীতে ফিউজ বা সার্কিট ব্রেকার ব্যবহারের মূল উদ্দেশ্য কী?",
+        "serial_number": 124,
+        "text": "Choose the correctly punctuated sentence: \"Because the road was blocked we had to take another route.\"",
         "options": [
-            {"text": "ক) অতিরিক্ত তড়িৎ প্রবাহ থেকে বর্তনীকে সুরক্ষা দেওয়া", "is_correct": True},
-            {"text": "খ) বৈদ্যুতিক শক্তি উৎপন্ন করা", "is_correct": False},
-            {"text": "গ) তড়িৎ শক্তিকে রাসায়নিক শক্তিতে সঞ্চয় করা", "is_correct": False},
-            {"text": "ঘ) বিদ্যুতের ব্যবহার বাড়ানো", "is_correct": False}
+            {"text": "ক) Because the road was blocked, we had to take another route.", "is_correct": True},
+            {"text": "খ) Because the road was blocked we, had to take another route.", "is_correct": False},
+            {"text": "গ) Because the road, was blocked we had to take another route.", "is_correct": False},
+            {"text": "ঘ) Because the road was blocked; we had to take another route.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। অতিরিক্ত তড়িৎ প্রবাহ হলে ফিউজ গলে বা সার্কিট ব্রেকার সংযোগ বিচ্ছিন্ন করে বর্তনী ও যন্ত্রপাতিকে সুরক্ষা দেয়। খ) ফিউজ বা সার্কিট ব্রেকার বিদ্যুৎ উৎপন্ন করে না। গ) শক্তি সঞ্চয় করা তাদের কাজ নয়। ঘ) বরং দুর্ঘটনা ও ক্ষতি প্রতিরোধ করাই উদ্দেশ্য।"
+        "explanation": "<strong>সঠিক উত্তর: ক) Because the road was blocked, we had to take another route.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>Because the road was blocked</strong> একটি introductory dependent clause। তাই এর পরে comma বসেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে subject ও verb-এর মাঝে comma। গ)-তে subject ও verb-এর মাঝে ভুল comma। ঘ)-তে semicolon ব্যবহার করা হয়েছে, যা dependent clause-এর পরে উপযুক্ত নয়।"
     },
+
     {
-        "serial": 145,
-        "text": "বৈদ্যুতিক কাজে ইনসুলেটেড তার ব্যবহার করার প্রধান কারণ কী?",
+        "serial_number": 125,
+        "text": "Choose the correctly punctuated sentence: \"After finishing his work the farmer went home and took some rest.\"",
         "options": [
-            {"text": "ক) মানুষকে তড়িৎ প্রবাহের সংস্পর্শ থেকে সুরক্ষা দেওয়া", "is_correct": True},
-            {"text": "খ) তারের রোধ সম্পূর্ণ শূন্য করা", "is_correct": False},
-            {"text": "গ) বিদ্যুৎ উৎপাদন করা", "is_correct": False},
-            {"text": "ঘ) তড়িৎ শক্তিকে আলোতে পরিণত করা", "is_correct": False}
+            {"text": "ক) After finishing his work, the farmer went home and took some rest.", "is_correct": True},
+            {"text": "খ) After finishing his work the farmer, went home and took some rest.", "is_correct": False},
+            {"text": "গ) After finishing, his work the farmer went home and took some rest.", "is_correct": False},
+            {"text": "ঘ) After finishing his work; the farmer went home and took some rest.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। তারের ওপর ইনসুলেশন বা নিরোধক আবরণ থাকলে মানুষ সরাসরি পরিবাহী অংশের সংস্পর্শে আসার ঝুঁকি কমে। খ) ইনসুলেশন তারের রোধকে শূন্য করে না। গ) তার বিদ্যুৎ উৎপাদন করে না। ঘ) আলোতে শক্তি রূপান্তর করে বৈদ্যুতিক বাতি, তার নয়।"
+        "explanation": "<strong>সঠিক উত্তর: ক) After finishing his work, the farmer went home and took some rest.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>After finishing his work</strong> একটি introductory participial phrase। Main clause-এর আগে থাকায় phrase-এর শেষে comma বসেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে subject ও verb-এর মধ্যে ভুল comma। গ)-তে phrase-এর মাঝখানে comma। ঘ)-তে semicolon ব্যবহার করা হয়েছে, যা এখানে প্রয়োজনীয় নয়।"
     },
+
     {
-        "serial": 146,
-        "text": "বিদ্যুৎ ব্যবস্থায় সিস্টেম লস কমানো হলে এর সরাসরি সুবিধা কী?",
+        "serial_number": 126,
+        "text": "Choose the correctly punctuated sentence: \"Rina who is my best friend helped me with the assignment.\"",
         "options": [
-            {"text": "ক) উৎপাদিত বিদ্যুতের বেশি অংশ ব্যবহারকারীর কাছে পৌঁছাতে পারে", "is_correct": True},
-            {"text": "খ) সব বিদ্যুৎ উৎপাদন বন্ধ হয়ে যায়", "is_correct": False},
-            {"text": "গ) বিদ্যুতের প্রয়োজন সম্পূর্ণ শেষ হয়ে যায়", "is_correct": False},
-            {"text": "ঘ) সব বৈদ্যুতিক যন্ত্রের ক্ষমতা একই হয়ে যায়", "is_correct": False}
+            {"text": "ক) Rina, who is my best friend, helped me with the assignment.", "is_correct": True},
+            {"text": "খ) Rina who is my best friend helped me with the assignment.", "is_correct": False},
+            {"text": "গ) Rina, who is my best friend helped me with the assignment.", "is_correct": False},
+            {"text": "ঘ) Rina who is my best friend, helped me with the assignment.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। সঞ্চালন ও বিতরণের সময় শক্তির অপচয় কমানো গেলে উৎপাদিত বিদ্যুতের বেশি অংশ কার্যকরভাবে ব্যবহারকারীর কাছে পৌঁছায়। খ) সিস্টেম লস কমানো মানে উৎপাদন বন্ধ করা নয়। গ) বিদ্যুতের প্রয়োজন শেষ হয় না। ঘ) যন্ত্রগুলোর ক্ষমতা এতে একই হয়ে যায় না।"
+        "explanation": "<strong>সঠিক উত্তর: ক) Rina, who is my best friend, helped me with the assignment.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>who is my best friend</strong> এখানে Rina সম্পর্কে অতিরিক্ত তথ্য দিচ্ছে। এটি non-essential relative clause, তাই দুই পাশে comma বসেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে relative clause-এর দুই পাশে comma নেই। গ)-তে দ্বিতীয় comma নেই। ঘ)-তে প্রথম comma নেই এবং দ্বিতীয়টি subject ও verb-এর মাঝে ভুলভাবে ব্যবহৃত হয়েছে।"
     },
+
     {
-        "serial": 147,
-        "text": "বিদ্যুৎ ব্যবহারে সাশ্রয়ী হওয়ার জন্য নিচের কোন কাজটি সবচেয়ে উপযুক্ত?",
+        "serial_number": 127,
+        "text": "Choose the correctly punctuated sentence: \"The book that you gave me is very interesting.\"",
         "options": [
-            {"text": "ক) প্রয়োজন অনুযায়ী বৈদ্যুতিক যন্ত্র ব্যবহার করা", "is_correct": True},
-            {"text": "খ) প্রয়োজন না থাকলেও সব যন্ত্র চালু রাখা", "is_correct": False},
-            {"text": "গ) অপ্রয়োজনে বাতি ও পাখা চালু রাখা", "is_correct": False},
-            {"text": "ঘ) প্রয়োজনের তুলনায় বেশি ক্ষমতার যন্ত্র সবসময় ব্যবহার করা", "is_correct": False}
+            {"text": "ক) The book that you gave me is very interesting.", "is_correct": True},
+            {"text": "খ) The book, that you gave me, is very interesting.", "is_correct": False},
+            {"text": "গ) The book that you gave me, is very interesting.", "is_correct": False},
+            {"text": "ঘ) The book, that you gave me is very interesting.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। প্রয়োজন অনুযায়ী বৈদ্যুতিক যন্ত্র ব্যবহার করলে অপ্রয়োজনীয় তড়িৎ শক্তির অপচয় কমে। খ) এতে শক্তির অপচয় হয়। গ) অপ্রয়োজনে বাতি-পাখা চালু রাখলেও শক্তি নষ্ট হয়। ঘ) প্রয়োজনের তুলনায় বেশি ক্ষমতার যন্ত্র ব্যবহার করলে শক্তি বেশি খরচ হতে পারে।"
+        "explanation": "<strong>সঠিক উত্তর: ক) The book that you gave me is very interesting.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>that you gave me</strong> কোন বইটির কথা বলা হচ্ছে তা নির্দিষ্ট করছে। এটি essential relative clause, তাই এর দুই পাশে comma বসবে না।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে essential relative clause-কে ভুলভাবে comma দিয়ে আলাদা করা হয়েছে। গ) ও ঘ)-তে subject ও verb-এর মাঝে অসম্পূর্ণ comma ব্যবহৃত হয়েছে।"
     },
+
     {
-        "serial": 148,
-        "text": "একটি এলাকায় বিদ্যুতের চাহিদা হঠাৎ বেড়ে গেলে সরবরাহব্যবস্থার ওপর কী ধরনের প্রভাব পড়তে পারে?",
+        "serial_number": 128,
+        "text": "Choose the correctly punctuated sentence: \"My father said I should always speak the truth.\"",
         "options": [
-            {"text": "ক) বিদ্যুৎ ব্যবস্থার ওপর অতিরিক্ত চাপ সৃষ্টি হতে পারে", "is_correct": True},
-            {"text": "খ) বিদ্যুতের চাহিদা শূন্য হয়ে যেতে পারে", "is_correct": False},
-            {"text": "গ) সব বৈদ্যুতিক যন্ত্রের ক্ষমতা কমে যাবে", "is_correct": False},
-            {"text": "ঘ) বিদ্যুৎ ব্যবস্থায় কোনো পরিবর্তনই হবে না", "is_correct": False}
+            {"text": "ক) My father said that I should always speak the truth.", "is_correct": True},
+            {"text": "খ) My father said, that I should always speak the truth.", "is_correct": False},
+            {"text": "গ) My father, said that I should always speak the truth.", "is_correct": False},
+            {"text": "ঘ) My father said; that I should always speak the truth.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। বিদ্যুতের চাহিদা দ্রুত বেড়ে গেলে সরবরাহব্যবস্থার ওপর অতিরিক্ত চাপ পড়ে। প্রয়োজন হলে এই চাপ নিয়ন্ত্রণে লোড শেডিংসহ বিভিন্ন ব্যবস্থা নেওয়া হতে পারে। খ) চাহিদা শূন্য হয় না। গ) সব যন্ত্রের ক্ষমতা স্বয়ংক্রিয়ভাবে কমে না। ঘ) অতিরিক্ত চাহিদা বিদ্যুৎ ব্যবস্থায় চাপ সৃষ্টি করতে পারে।"
+        "explanation": "<strong>সঠিক উত্তর: ক) My father said that I should always speak the truth.</strong><br><strong>সহজ ব্যাখ্যা:</strong> এটি indirect speech। এখানে <strong>that</strong> একটি subordinate clause introduce করছে। সাধারণ indirect speech-এ <strong>said that</strong>-এর মাঝে comma বসে না।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে <strong>said</strong> ও <strong>that</strong>-এর মাঝে অপ্রয়োজনীয় comma। গ)-তে subject ও verb-এর মাঝে comma। ঘ)-তে semicolon ভুলভাবে ব্যবহার করা হয়েছে।"
     },
+
     {
-        "serial": 149,
-        "text": "আইপিএস বা ইউপিএসের মতো ব্যাকআপ ব্যবস্থার মূল উপকারিতা কোনটি?",
+        "serial_number": 129,
+        "text": "Choose the correctly punctuated sentence: \"The teacher said that honesty is the best policy and everyone should follow it.\"",
         "options": [
-            {"text": "ক) প্রধান বিদ্যুৎ সরবরাহ বন্ধ হলে বিদ্যুৎ পাওয়ার সুযোগ দেওয়া", "is_correct": True},
-            {"text": "খ) বিদ্যুৎ উৎপাদন কেন্দ্রের প্রয়োজন দূর করা", "is_correct": False},
-            {"text": "গ) সব বৈদ্যুতিক যন্ত্রকে বিনা শক্তিতে চালানো", "is_correct": False},
-            {"text": "ঘ) বিদ্যুতের চাহিদা সম্পূর্ণ বন্ধ করা", "is_correct": False}
+            {"text": "ক) The teacher said that honesty is the best policy and everyone should follow it.", "is_correct": True},
+            {"text": "খ) The teacher said, that honesty is the best policy and everyone should follow it.", "is_correct": False},
+            {"text": "গ) The teacher said that honesty is the best policy, and everyone should follow it.", "is_correct": False},
+            {"text": "ঘ) The teacher, said that honesty is the best policy and everyone should follow it.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। প্রধান বিদ্যুৎ সরবরাহ বন্ধ হলে ব্যাটারিতে সঞ্চিত শক্তির সাহায্যে আইপিএস বা ইউপিএস নির্দিষ্ট সময়ের জন্য বিদ্যুৎ সরবরাহ করতে পারে। খ) এগুলো বিদ্যুৎ উৎপাদন কেন্দ্রের প্রয়োজন দূর করে না। গ) ব্যাকআপ ব্যবস্থাও সঞ্চিত শক্তি ব্যবহার করে। ঘ) এগুলো বিদ্যুতের চাহিদা বন্ধ করে না।"
+        "explanation": "<strong>সঠিক উত্তর: ক) The teacher said that honesty is the best policy and everyone should follow it.</strong><br><strong>সহজ ব্যাখ্যা:</strong> পুরো বক্তব্যটি indirect speech-এর মাধ্যমে প্রকাশ করা হয়েছে। <strong>said that</strong>-এর পরে সাধারণত comma বসে না। এখানে <strong>and</strong> একই reported statement-এর দুটি অংশ যুক্ত করেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে said ও that-এর মাঝে ভুল comma। গ)-তে and-এর আগে অপ্রয়োজনীয় comma। ঘ)-তে subject ও verb-এর মাঝে comma দেওয়া হয়েছে।"
     },
+
     {
-        "serial": 150,
-        "text": "নিচের কোন সমন্বয়টি বিদ্যুৎ ব্যবস্থার দক্ষ ব্যবহার ও নিরাপত্তার জন্য সবচেয়ে উপযুক্ত?",
+        "serial_number": 130,
+        "text": "Choose the correctly punctuated sentence: \"The man was poor but he was honest and hardworking.\"",
         "options": [
-            {"text": "ক) সঠিকভাবে হাউস ওয়্যারিং, নিরাপত্তা ব্যবস্থা এবং প্রয়োজনমতো বিদ্যুৎ ব্যবহার", "is_correct": True},
-            {"text": "খ) অপ্রয়োজনে সব যন্ত্র চালু রাখা এবং ফিউজ বাদ দেওয়া", "is_correct": False},
-            {"text": "গ) ভেজা হাতে বৈদ্যুতিক যন্ত্র ব্যবহার করা", "is_correct": False},
-            {"text": "ঘ) ত্রুটি থাকা অবস্থায় বিদ্যুৎ সংযোগ চালু রেখে মেরামত করা", "is_correct": False}
+            {"text": "ক) The man was poor, but he was honest and hardworking.", "is_correct": True},
+            {"text": "খ) The man was poor but, he was honest and hardworking.", "is_correct": False},
+            {"text": "গ) The man was poor; but he was honest and hardworking.", "is_correct": False},
+            {"text": "ঘ) The man was poor, but, he was honest and hardworking.", "is_correct": False}
         ],
-        "explanation": "সঠিক উত্তর: ক। সঠিক হাউস ওয়্যারিং ও সুরক্ষা ব্যবস্থা বৈদ্যুতিক দুর্ঘটনার ঝুঁকি কমায় এবং প্রয়োজনমতো বিদ্যুৎ ব্যবহার শক্তির অপচয় কমায়। খ) এতে দুর্ঘটনা ও শক্তির অপচয়ের ঝুঁকি বাড়ে। গ) ভেজা হাতে বিদ্যুৎ ব্যবহার করলে তড়িৎ শকের ঝুঁকি বাড়ে। ঘ) সংযোগ চালু রেখে ত্রুটি মেরামত করা বিপজ্জনক; আগে বিদ্যুৎ সংযোগ বিচ্ছিন্ন করা উচিত।"
+        "explanation": "<strong>সঠিক উত্তর: ক) The man was poor, but he was honest and hardworking.</strong><br><strong>সহজ ব্যাখ্যা:</strong> দুটি independent clause <strong>but</strong> দ্বারা যুক্ত হয়েছে। তাই but-এর আগে comma বসেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে but-এর পরে অপ্রয়োজনীয় comma। গ)-তে coordinating conjunction-এর আগে semicolon ব্যবহার করা হয়েছে। ঘ)-তে but-এর দুই পাশে অপ্রয়োজনীয় comma।"
+    },
+
+    {
+        "serial_number": 131,
+        "text": "Choose the correctly punctuated sentence: \"He wanted to go to Dhaka but his parents did not allow him to go.\"",
+        "options": [
+            {"text": "ক) He wanted to go to Dhaka, but his parents did not allow him to go.", "is_correct": True},
+            {"text": "খ) He wanted to go to Dhaka but, his parents did not allow him to go.", "is_correct": False},
+            {"text": "গ) He wanted to go to Dhaka; but his parents did not allow him to go.", "is_correct": False},
+            {"text": "ঘ) He wanted to go, to Dhaka but his parents did not allow him to go.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) He wanted to go to Dhaka, but his parents did not allow him to go.</strong><br><strong>সহজ ব্যাখ্যা:</strong> দুটি independent clause <strong>but</strong> দিয়ে যুক্ত হয়েছে। তাই but-এর আগে comma ব্যবহার করা হয়েছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে but-এর পরে comma। গ)-তে but-এর আগে semicolon ব্যবহার করা হয়েছে। ঘ)-তে <strong>go to Dhaka</strong> phrase-এর মধ্যে ভুল comma রয়েছে।"
+    },
+
+    {
+        "serial_number": 132,
+        "text": "Choose the correctly punctuated sentence: \"If you do not obey your parents you may face many problems in the future.\"",
+        "options": [
+            {"text": "ক) If you do not obey your parents, you may face many problems in the future.", "is_correct": True},
+            {"text": "খ) If you do not obey your parents you, may face many problems in the future.", "is_correct": False},
+            {"text": "গ) If you do not obey, your parents you may face many problems in the future.", "is_correct": False},
+            {"text": "ঘ) If you do not obey your parents; you may face many problems in the future.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) If you do not obey your parents, you may face many problems in the future.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>If you do not obey your parents</strong> একটি introductory conditional clause। তাই এর শেষে comma বসেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে subject ও modal verb-এর মাঝে ভুল comma। গ)-তে verb ও object-এর মধ্যে ভুল comma। ঘ)-তে semicolon-এর পরিবর্তে comma প্রয়োজন।"
+    },
+
+    {
+        "serial_number": 133,
+        "text": "Choose the correctly punctuated sentence: \"When the rain stopped the children came out of their houses and started playing.\"",
+        "options": [
+            {"text": "ক) When the rain stopped, the children came out of their houses and started playing.", "is_correct": True},
+            {"text": "খ) When the rain stopped the children, came out of their houses and started playing.", "is_correct": False},
+            {"text": "গ) When the rain, stopped the children came out of their houses and started playing.", "is_correct": False},
+            {"text": "ঘ) When the rain stopped; the children came out of their houses and started playing.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) When the rain stopped, the children came out of their houses and started playing.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>When the rain stopped</strong> introductory time clause হিসেবে ব্যবহৃত হয়েছে। তাই এর পরে comma বসে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে subject ও verb-এর মধ্যে comma। গ)-তে clause-এর মাঝখানে ভুল comma। ঘ)-তে semicolon ব্যবহার করা হয়েছে, যা introductory dependent clause-এর পরে উপযুক্ত নয়।"
+    },
+
+    {
+        "serial_number": 134,
+        "text": "Choose the correctly punctuated sentence: \"As soon as the examination was over the students left the classroom quietly.\"",
+        "options": [
+            {"text": "ক) As soon as the examination was over, the students left the classroom quietly.", "is_correct": True},
+            {"text": "খ) As soon as the examination was over the students, left the classroom quietly.", "is_correct": False},
+            {"text": "গ) As soon as the examination, was over the students left the classroom quietly.", "is_correct": False},
+            {"text": "ঘ) As soon as the examination was over; the students left the classroom quietly.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) As soon as the examination was over, the students left the classroom quietly.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>As soon as the examination was over</strong> introductory dependent time clause। তাই main clause-এর আগে এই clause-এর শেষে comma বসেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে subject ও verb-এর মধ্যে ভুল comma। গ)-তে dependent clause-এর মাঝখানে comma। ঘ)-তে semicolon ব্যবহার করা হয়েছে।"
+    },
+
+    {
+        "serial_number": 135,
+        "text": "Choose the correctly punctuated sentence: \"My elder brother who lives in Sylhet is coming to Dhaka tomorrow.\"",
+        "options": [
+            {"text": "ক) My elder brother who lives in Sylhet is coming to Dhaka tomorrow.", "is_correct": True},
+            {"text": "খ) My elder brother, who lives in Sylhet, is coming to Dhaka tomorrow.", "is_correct": False},
+            {"text": "গ) My elder brother who lives in Sylhet, is coming to Dhaka tomorrow.", "is_correct": False},
+            {"text": "ঘ) My elder brother, who lives in Sylhet is coming to Dhaka tomorrow.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) My elder brother who lives in Sylhet is coming to Dhaka tomorrow.</strong><br><strong>সহজ ব্যাখ্যা:</strong> এখানে <strong>who lives in Sylhet</strong> কোন elder brother-এর কথা বলা হচ্ছে তা নির্দিষ্ট করছে। তাই এটি essential relative clause এবং এর দুই পাশে comma ব্যবহার করা হয়নি।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে clause-টিকে অতিরিক্ত তথ্য হিসেবে দেখানো হয়েছে, ফলে অর্থের ধরন বদলে যায়। গ)-তে শুধু দ্বিতীয় comma আছে। ঘ)-তে শুধু প্রথম comma আছে এবং punctuation অসম্পূর্ণ।"
+    },
+
+    {
+        "serial_number": 136,
+        "text": "Choose the correctly punctuated sentence: \"Dhaka which is the capital of Bangladesh is one of the busiest cities in the country.\"",
+        "options": [
+            {"text": "ক) Dhaka, which is the capital of Bangladesh, is one of the busiest cities in the country.", "is_correct": True},
+            {"text": "খ) Dhaka which is the capital of Bangladesh is one of the busiest cities in the country.", "is_correct": False},
+            {"text": "গ) Dhaka, which is the capital of Bangladesh is one of the busiest cities in the country.", "is_correct": False},
+            {"text": "ঘ) Dhaka which is the capital of Bangladesh, is one of the busiest cities in the country.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) Dhaka, which is the capital of Bangladesh, is one of the busiest cities in the country.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>which is the capital of Bangladesh</strong> Dhaka সম্পর্কে অতিরিক্ত তথ্য। এটি non-essential relative clause, তাই দুই পাশে comma ব্যবহার করতে হবে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে clause-এর কোনো comma নেই। গ)-তে দ্বিতীয় comma নেই। ঘ)-তে প্রথম comma নেই এবং দ্বিতীয় comma subject ও verb-এর মাঝে অসম্পূর্ণভাবে বসেছে।"
+    },
+
+    {
+        "serial_number": 137,
+        "text": "Choose the correctly punctuated sentence: \"There are three things that every student should remember honesty discipline and hard work.\"",
+        "options": [
+            {"text": "ক) There are three things that every student should remember: honesty, discipline, and hard work.", "is_correct": True},
+            {"text": "খ) There are three things that every student should remember, honesty discipline and hard work.", "is_correct": False},
+            {"text": "গ) There are three things that every student should remember; honesty, discipline, and hard work.", "is_correct": False},
+            {"text": "ঘ) There are three things that every student should remember: honesty discipline and hard work.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) There are three things that every student should remember: honesty, discipline, and hard work.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>three things</strong>-এর পরে সেই তিনটি বিষয় list আকারে দেওয়া হয়েছে। তাই list শুরু করার আগে colon এবং list-এর item-গুলোর মধ্যে comma ব্যবহার করা হয়েছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে colon-এর পরিবর্তে comma এবং list-এর item-গুলোর মধ্যে প্রয়োজনীয় comma নেই। গ)-তে semicolon ব্যবহার করা হয়েছে। ঘ)-তে list-এর item আলাদা করার comma নেই।"
+    },
+
+    {
+        "serial_number": 138,
+        "text": "Choose the correctly punctuated sentence: \"The teacher said that students should bring three things a pen a notebook and a ruler.\"",
+        "options": [
+            {"text": "ক) The teacher said that students should bring three things: a pen, a notebook, and a ruler.", "is_correct": True},
+            {"text": "খ) The teacher said that students should bring three things, a pen, a notebook, and a ruler.", "is_correct": False},
+            {"text": "গ) The teacher said that students should bring three things; a pen a notebook and a ruler.", "is_correct": False},
+            {"text": "ঘ) The teacher said, that students should bring three things: a pen a notebook and a ruler.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) The teacher said that students should bring three things: a pen, a notebook, and a ruler.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>three things</strong>-এর পরে সেই তিনটি জিনিসের নাম দেওয়া হয়েছে, তাই colon ব্যবহার করা হয়েছে। তিনটি item comma দিয়ে আলাদা করা হয়েছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে colon-এর পরিবর্তে comma। গ)-তে semicolon এবং list-এর item-এর মাঝে প্রয়োজনীয় comma নেই। ঘ)-তে indirect speech-এর <strong>said that</strong>-এর মাঝে ভুল comma এবং list-এর punctuation অসম্পূর্ণ।"
+    },
+
+    {
+        "serial_number": 139,
+        "text": "Choose the correctly punctuated sentence: \"If you want to succeed in life you must remember that time and tide wait for none.\"",
+        "options": [
+            {"text": "ক) If you want to succeed in life, you must remember that time and tide wait for none.", "is_correct": True},
+            {"text": "খ) If you want to succeed in life you, must remember that time and tide wait for none.", "is_correct": False},
+            {"text": "গ) If you want to succeed, in life you must remember that time and tide wait for none.", "is_correct": False},
+            {"text": "ঘ) If you want to succeed in life; you must remember that time and tide wait for none.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) If you want to succeed in life, you must remember that time and tide wait for none.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>If you want to succeed in life</strong> একটি introductory conditional clause। তাই এর পরে comma বসেছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে subject ও modal verb-এর মধ্যে ভুল comma। গ)-তে <strong>succeed in life</strong> phrase-এর মধ্যে ভুল comma। ঘ)-তে semicolon ব্যবহার করা হয়েছে, যেখানে comma প্রয়োজন।"
+    },
+
+    {
+        "serial_number": 140,
+        "text": "Choose the correctly punctuated sentence: \"When the head teacher entered the classroom all the students stood up and greeted him respectfully.\"",
+        "options": [
+            {"text": "ক) When the head teacher entered the classroom, all the students stood up and greeted him respectfully.", "is_correct": True},
+            {"text": "খ) When the head teacher entered the classroom all the students, stood up and greeted him respectfully.", "is_correct": False},
+            {"text": "গ) When the head teacher entered, the classroom all the students stood up and greeted him respectfully.", "is_correct": False},
+            {"text": "ঘ) When the head teacher entered the classroom; all the students stood up and greeted him respectfully.", "is_correct": False}
+        ],
+        "explanation": "<strong>সঠিক উত্তর: ক) When the head teacher entered the classroom, all the students stood up and greeted him respectfully.</strong><br><strong>সহজ ব্যাখ্যা:</strong> <strong>When the head teacher entered the classroom</strong> হলো introductory dependent time clause। তাই clause-এর শেষে comma বসেছে। এরপর main clause শুরু হয়েছে।<br><strong>কেন অন্যগুলো ভুল:</strong> খ)-তে subject ও verb-এর মাঝে ভুল comma। গ)-তে <strong>entered the classroom</strong>-এর মধ্যে ভুল comma। ঘ)-তে dependent clause-এর পরে semicolon ব্যবহার করা হয়েছে, যা এখানে সঠিক নয়।"
     }
+
 ]
 
 for data in questions_data:
-    q, created = Question.objects.update_or_create(
+    question = Question.objects.create(
         quiz=quiz_instance,
-        serial_number=data["serial"],
-        defaults={
-            'text': data["text"],
-            'question_type': 'mcq',
-            'explanation': data["explanation"],
-            'order_number': data["serial"],
-            'loop_serial': data["serial"]
-        }
+        serial_number=data["serial_number"],
+        text=data["text"],
+        explanation=data["explanation"]
     )
 
-    q.options.all().delete()
-
-    for opt in data["options"]:
+    for option_data in data["options"]:
         Option.objects.create(
-            question=q,
-            text=opt["text"],
-            is_correct=opt["is_correct"]
+            question=question,
+            text=option_data["text"],
+            is_correct=option_data["is_correct"]
         )
 
-total_q = Question.objects.filter(quiz=quiz_instance).count()
-print(f"Chapter 11 মোট MCQ: {total_q}")
-print("Part-15 (141–150) সফলভাবে সংরক্ষিত হয়েছে।")
+print("English 2nd Paper Grammar — Punctuation & Capitalization — Part-7 সম্পন্ন।")
+print("Serial 121–140 সম্পন্ন।")
+print("Part-7 পর্যন্ত মোট সম্পন্ন: 140 / 140 MCQs।")
+print("লক করা মোট লক্ষ্য: 140 MCQs।")
+print("Punctuation & Capitalization-এর Part-7 সম্পূর্ণ হয়েছে।")
