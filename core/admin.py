@@ -42,8 +42,9 @@ class QuestionAdmin(ImportExportModelAdmin, admin.ModelAdmin):
     resource_class = QuestionResource  # এক ক্লিকে এক্সেল বা ফাইল ইম্পোর্টের জন্য
     inlines = [OptionInline] # প্রশ্নের নিচে অপশন দেখানোর জন্য
     
-    # অ্যাডমিন লিস্টে id-র পাশাপাশি 'serial_number' কলামটি যোগ করা হলো
-    list_display = ('id', 'serial_number', 'text_snippet', 'get_subject', 'get_chapter', 'question_type')
+    # অ্যাডমিন লিস্টে serial_number কে সবার আগে রাখা হলো এবং ডিফল্ট অর্ডারিং সেট করা হলো
+    list_display = ('serial_number', 'id', 'text_snippet', 'get_subject', 'get_chapter', 'question_type')
+    ordering = ('serial_number',)  # অ্যাডমিন প্যানেলে ক্রমিক নম্বর অনুযায়ী সাজিয়ে দেখাবে
     
     # ডানপাশে ফিল্টার করার অপশন
     list_filter = (

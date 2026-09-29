@@ -52,7 +52,7 @@ class Lesson(models.Model):
     chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, related_name='lessons')
     title = models.CharField(max_length=200)
     content = models.TextField()
-    order = models.PositiveIntegerField(default=1)  # সিরিয়াল বা ক্রমিক নম্বর দেওয়ার জন্য
+    order = models.PositiveIntegerField(default=1)  # সিরিয়াল বা ক্রমিক নম্বর দেওয়ার জন্য
 
     class Meta:
         ordering = ['order']  # ডিফল্টভাবে অর্ডারের ক্রমানুসারে সাজাবে
@@ -82,17 +82,18 @@ class Question(models.Model):
     text = models.TextField(verbose_name="প্রশ্ন")
     question_type = models.CharField(max_length=10, choices=QUESTION_TYPES, default='mcq', verbose_name="প্রশ্নের ধরন")
     explanation = models.TextField(blank=True, verbose_name="ব্যাখ্যা / সলভ")
-    order_number = models.IntegerField(default=1, verbose_name="লুপ সিরিয়াল নম্বর")
+    order_number = models.IntegerField(default=1, verbose_name="লুপ সিরিয়াল নম্বর")
     serial_number = models.PositiveIntegerField(default=1, verbose_name="ক্রমিক নম্বর")
     
     solution_text = models.TextField(blank=True, null=True)
     loop_serial = models.PositiveIntegerField(default=1)
 
     class Meta:
-        ordering = ['serial_number']
+        # একাধিক অর্ডারিং দেওয়া নিরাপদ, যাতে সিরিয়াল সমান হলে আইডি বা লুপ সিরিয়াল অনুযায়ী ঠিক থাকে
+        ordering = ['serial_number', 'id']
 
     def __str__(self):
-        return f"[{self.get_question_type_display()}] {self.text[:50]}"
+        return f"[{self.get_question_type_display()}] (Serial: {self.serial_number}) {self.text[:50]}"
 
 
 # ৬. প্রশ্নের অপশন মডেল
@@ -115,4 +116,18 @@ class UserAnswer(models.Model):
     submitted_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.user.username} - Q.{self.question.id} ({'সঠিক' if self.is_correct else 'ভুল'})"
+        return f"{self.user.username} - Q.{self.question.serial_number} ({'সঠিক' if self.is_correct else 'ভুল'})"
+
+
+# ৮. নতুন যুক্ত হলো: অধ্যায় মডেল টেস্টের ফলাফল সংরক্ষণের জন্য মডেল
+class ModelTestResult(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE)
+    total_questions = models.IntegerField(default=30)
+    correct_answers = models.IntegerField(default=0)
+    incorrect_answers = models.IntegerField(default=0)
+    obtained_marks = models.FloatField(default=0.0) # শতকরা বা প্রাপ্ত নম্বর
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.chapter.title} Model Test (Score: {self.obtained_marks})"

@@ -1,0 +1,242 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title|default:"অধ্যায় মডেল টেস্ট" }} | অণুপাঠ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <!-- MathJax (LaTeX Display Only) -->
+    <script>
+        MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <style>
+        .quiz-options-grid label.correct-opt {
+            background-color: #d1e7dd !important;
+            border-color: #badbcc !important;
+            color: #0f5132 !important;
+            font-weight: bold !important;
+        }
+        .quiz-options-grid label.wrong-opt {
+            background-color: #f8d7da !important;
+            border-color: #f5c2c7 !important;
+            color: red !important;
+            font-weight: bold !important;
+        }
+
+        /* মূল নেভবার বার স্ক্রিনের একেবারে উপরে ফিক্সড */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #ffffff;
+        }
+
+        /* টাইমার হেডার বার - চিকন এবং নেভবারের সাথে ফিক্সড */
+        .exam-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 8px 15px; /* প্যাডিং কমানো হয়েছে যাতে পাতলা হয় */
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            margin-top: 5px; /* নেভবারের সাথে ফাঁকা ভাব কমানো হয়েছে */
+            border: 1px solid #e2e8f0;
+            
+            position: sticky;
+            top: 75px; /* নেভবারের ঠিক নিচেই লেগে থাকবে */
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-container">
+        <!-- Header / Navbar -->
+        <header class="navbar">
+            <a href="{% url 'home' %}" class="logo-box">
+                <img src="{% static 'logopng.png' %}" alt="অণুপাঠ লোগো" class="nav-logo">
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">হোম</a></li>
+                    <li><a href="{% url 'study_classes' %}">স্টাডি</a></li>
+                    <li><a href="{% url 'quiz_classes' %}" class="active">কুইজ</a></li>
+                    <li><a href="{% url 'about' %}">আমাদের কথা</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="btn-login">👤 প্রোফাইল</a>
+                    <a href="{% url 'logout' %}" class="btn-signup">লগআউট</a>
+                {% else %}
+                    <a href="{% url 'auth' %}" class="btn-login">লগইন করুন</a>
+                    <a href="{% url 'auth' %}" class="btn-signup">অ্যাকাউন্ট তৈরি করুন</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="quiz-play-container">
+
+            <!-- পরীক্ষার হেডার ও চিকন লাইভ টাইমার বার -->
+            <div class="exam-header-bar">
+                <div>
+                    <span class="quiz-subject-tag" style="font-size: 12px; margin-bottom: 0;">⚡ {{ chapter.title }}</span>
+                    <h2 style="font-size: 14px; color: #1e293b; margin: 0; font-weight: 600;">মোট প্রশ্ন: ৩০টি | পূর্ণমান: ৩০</h2>
+                </div>
+                {% if not submitted %}
+                <div id="timer-box" style="background: #ef4444; color: white; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 5px;">
+                    ⏱️ <span id="time-left">৩০:০০</span> মিঃ বাকি
+                </div>
+                {% endif %}
+            </div>
+
+            {% if submitted %}
+                <!-- রেজাল্ট কার্ড -->
+                <div class="quiz-play-card" style="text-align: center; background: #f8fafc; border: 2px solid #cbd5e1; margin-bottom: 30px; padding: 30px; border-radius: 12px;">
+                    <h3 style="color: #0f172a; font-size: 24px; margin-bottom: 10px;">🎉 মডেল টেস্ট সফলভাবে সম্পন্ন হয়েছে!</h3>
+                    <p style="color: #64748b; font-size: 16px; margin-bottom: 20px;">আপনার পারফরম্যান্স রিপোর্ট নিচে দেওয়া হলো:</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; max-width: 600px; margin: 0 auto 25px auto;">
+                        <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                            <span style="display: block; font-size: 12px; color: #64748b;">মোট প্রশ্ন</span>
+                            <strong style="font-size: 20px; color: #334155;">{{ score_result.total_questions }}</strong>
+                        </div>
+                        <div style="background: #d1e7dd; padding: 15px; border-radius: 8px; border: 1px solid #badbcc;">
+                            <span style="display: block; font-size: 12px; color: #0f5132;">সঠিক উত্তর</span>
+                            <strong style="font-size: 20px; color: #0f5132;">{{ score_result.correct_answers }}</strong>
+                        </div>
+                        <div style="background: #f8d7da; padding: 15px; border-radius: 8px; border: 1px solid #f5c2c7;">
+                            <span style="display: block; font-size: 12px; color: #842029;">ভুল / বাদ</span>
+                            <strong style="font-size: 20px; color: #842029;">{{ score_result.incorrect_answers }}</strong>
+                        </div>
+                        <div style="background: #e0f2fe; padding: 15px; border-radius: 8px; border: 1px solid #bae6fd;">
+                            <span style="display: block; font-size: 12px; color: #0369a1;">প্রাপ্ত নম্বর</span>
+                            <strong style="font-size: 20px; color: #0369a1;">{{ score_result.obtained_marks }}%</strong>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: center; gap: 15px;">
+                        <a href="{% url 'chapter_model_test' chapter.id %}" style="background: #0284c7; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">পুনরায় পরীক্ষা দিন</a>
+                        <a href="{% url 'quiz_chapters' chapter.subject.id %}" style="background: #64748b; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">অন্যান্য অধ্যায়</a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- মূল মডেল টেস্ট ফর্ম -->
+            <form id="model-test-form" method="POST">
+                {% csrf_token %}
+
+                {% for q in exam_questions %}
+                <div class="quiz-play-card" id="question-{{ q.id }}" style="margin-bottom: 25px;">
+                    
+                    <!-- Top Info Bar -->
+                    <div class="quiz-card-header" style="margin-bottom: 10px;">
+                        <span class="quiz-subject-tag">⚡ {{ chapter.title }}</span>
+                        <span class="quiz-step-count">প্রশ্ন {{ forloop.counter }}</span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h3 class="quiz-question">
+                       {{ forloop.counter }}. {{ q.text|safe }}
+                    </h3>
+
+                    <!-- Options List -->
+                    <div class="quiz-options-grid">
+                        {% for option in q.options.all %}
+                            <!-- স্টাইলিং লজিক (সাবমিট হলে সঠিক/ভুল মার্ক করা) -->
+                            {% if submitted %}
+                                {% if option.is_correct %}
+                                    <label class="quiz-opt-btn correct-opt">
+                                        <input type="radio" name="question_{{ q.id }}" value="{{ option.id }}" disabled style="margin-right: 8px;">
+                                        {{ option.text }} (সঠিক উত্তর)
+                                    </label>
+                                {% else %}
+                                    <label class="quiz-opt-btn">
+                                        <input type="radio" name="question_{{ q.id }}" value="{{ option.id }}" disabled style="margin-right: 8px;">
+                                        {{ option.text }}
+                                    </label>
+                                {% endif %}
+                            {% else %}
+                                <label class="quiz-opt-btn">
+                                    <input type="radio" name="question_{{ q.id }}" value="{{ option.id }}" style="margin-right: 8px;">
+                                    {{ option.text }}
+                                </label>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- Explanation Section (সাবমিটের পর দেখাবে) -->
+                    {% if submitted and q.explanation %}
+                    <div class="quiz-explanation" style="margin-top: 15px; display: block;">
+                        <h4>💡 ব্যাখ্যা:</h4>
+                        <p>{{ q.explanation|safe }}</p>
+                    </div>
+                    {% endif %}
+
+                </div>
+                {% endfor %}
+
+                <!-- সাবমিট বাটন -->
+                {% if not submitted %}
+                <div style="text-align: center; margin: 30px 0;">
+                    <button type="submit" onclick="return confirm('আপনি কি নিশ্চিতভাবে মডেল টেস্ট জমা দিতে চান?');" style="background: #10b981; color: white; border: none; padding: 12px 35px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transition: all 0.3s ease;">
+                        মডেল টেস্ট জমা দিন (Submit) 📩
+                    </button>
+                </div>
+                {% endif %}
+            </form>
+
+        </main>
+
+        <!-- Footer Bar -->
+        <footer class="footer-bar">
+            <div class="footer-quote"><span>🌱</span> "সহজ পাঠে তৈরি হোক সুন্দর আগামী"</div>
+        </footer>
+    </div>
+
+    <!-- ৩০ মিনিটের কাউন্টডাউন টাইমার স্ক্রিপ্ট -->
+    {% if not submitted %}
+    <script>
+        let totalTime = 30 * 60; // ৩০ মিনিট = ১৮০০ সেকেন্ড
+        const timerDisplay = document.getElementById('time-left');
+        const form = document.getElementById('model-test-form');
+
+        const timer = setInterval(() => {
+            let minutes = Math.floor(totalTime / 60);
+            let seconds = totalTime % 60;
+
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+
+            timerDisplay.textContent = `${minutes}:${seconds}`;
+
+            if (totalTime <= 0) {
+                clearInterval(timer);
+                alert('আপনার নির্ধারিত ৩০ মিনিট সময় শেষ হয়েছে! খাতা স্বয়ংক্রিয়ভাবে জমা হয়ে যাচ্ছে।');
+                form.submit();
+            } else {
+                totalTime--;
+            }
+        }, 1000);
+    </script>
+    {% endif %}
+
+    <!-- ম্যাথমেটিক্স রেন্ডার -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import random
 from datetime import date
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -16,6 +17,7 @@ from .models import (
     StudentProfile,
     Subject,
     UserAnswer,
+    ModelTestResult,
 )
 
 
@@ -197,14 +199,14 @@ def quiz_chapters(request, subject_id):
     return render(request, 'quiz-chapters.html', {'subject': subject, 'chapters': chapters})
 
 
-# ক. অল কুইজ (সকল প্রশ্ন - লগইন বাধ্যতামূলক)
+# ক. অল কুইজ (সকল প্রশ্ন - লগইন বাধ্যতামূলক) - সিরিয়াল নম্বর অনুযায়ী সাজানো
 def chapter_quiz_play(request, chapter_id):
     if not request.user.is_authenticated:
         messages.warning(request, 'সকল প্রশ্ন বা অল কুইজ খেলতে অনুগ্রহ করে প্রথমে লগইন করুন অথবা অ্যাকাউন্ট তৈরি করুন!')
         return redirect('auth')
 
     chapter = get_object_or_404(Chapter, id=chapter_id)
-    daily_mcqs = list(Question.objects.filter(quiz__chapter=chapter, question_type='mcq').order_by('id'))
+    daily_mcqs = list(Question.objects.filter(quiz__chapter=chapter, question_type='mcq').order_by('serial_number', 'id'))
     total_questions_count = len(daily_mcqs)
 
     submitted_qid = None
@@ -254,10 +256,10 @@ def chapter_quiz_play(request, chapter_id):
     return render(request, 'quiz-play.html', context)
 
 
-# খ. ডেইলি কুইজ (প্রতিদিন ৫টি প্রশ্ন - লগইন ছাড়া খেলা যাবে)
+# খ. ডেইলি কুইজ (প্রতিদিন ৫টি প্রশ্ন - লগইন ছাড়া খেলা যাবে) - সিরিয়াল নম্বর অনুযায়ী সাজানো
 def daily_quiz_play(request, chapter_id):
     chapter = get_object_or_404(Chapter, id=chapter_id)
-    all_mcqs = list(Question.objects.filter(quiz__chapter=chapter, question_type='mcq').order_by('id'))
+    all_mcqs = list(Question.objects.filter(quiz__chapter=chapter, question_type='mcq').order_by('serial_number', 'id'))
     total_questions_count = len(all_mcqs)
     chunk_size = 5  
 
@@ -324,10 +326,10 @@ def daily_quiz_play(request, chapter_id):
     return render(request, 'quiz-play.html', context)
 
 
-# গ. সলভ কোশ্চেন ভিউ
+# গ. সলভ কোশ্চেন ভিউ - সিরিয়াল নম্বর অনুযায়ী সাজানো
 def chapter_solve_view(request, chapter_id):
     chapter = get_object_or_404(Chapter, id=chapter_id)
-    solve_questions = Question.objects.filter(quiz__chapter=chapter, question_type='solve').order_by('id')
+    solve_questions = Question.objects.filter(quiz__chapter=chapter, question_type='solve').order_by('serial_number', 'id')
 
     context = {
         'chapter': chapter,
@@ -337,11 +339,96 @@ def chapter_solve_view(request, chapter_id):
     return render(request, 'chapter-solve.html', context)
 
 
-# স্টাডি ক্লাস পেজ (লগইন ছাড়াই দেখা যাবে)
+# ঘ. অধ্যায় মডেল টেস্ট ভিউ (৩০টি এমসিকিউ ও ৩০ মিনিটের পরীক্ষা) - সিরিয়াল নম্বর অনুযায়ী সাজানো
+@login_required
+def chapter_model_test_view(request, chapter_id):
+    chapter = get_object_or_404(Chapter, id=chapter_id)
+    all_mcqs = list(Question.objects.filter(quiz__chapter=chapter, question_type='mcq').order_by('serial_number', 'id'))
+    
+    # অধ্যায়ের প্রশ্নগুলো থেকে রেন্ডমলি সর্বোচ্চ ৩০টি প্রশ্ন বাছাই করা
+    if len(all_mcqs) >= 30:
+        exam_questions = random.sample(all_mcqs, 30)
+    else:
+        exam_questions = all_mcqs  # যদি ৩০টির কম থাকে তবে যতগুলো আছে
+
+    score_result = None
+    user_answers_map = {}
+
+    if request.method == 'POST':
+        correct_count = 0
+        incorrect_count = 0
+        total_q = len(exam_questions)
+
+        for q in exam_questions:
+            selected_opt_id = request.POST.get(f'question_{q.id}')
+            if selected_opt_id:
+                try:
+                    selected_opt = Option.objects.get(id=int(selected_opt_id))
+                    user_answers_map[q.id] = selected_opt.id
+                    if selected_opt.is_correct:
+                        correct_count += 1
+                        is_corr = True
+                    else:
+                        incorrect_count += 1
+                        is_corr = False
+                except Option.DoesNotExist:
+                    incorrect_count += 1
+                    is_corr = False
+            else:
+                incorrect_count += 1
+                is_corr = False
+
+            # ইউজারের উত্তর সেভ করে রাখা
+            if selected_opt_id:
+                try:
+                    UserAnswer.objects.update_or_create(
+                        user=request.user,
+                        question=q,
+                        defaults={
+                            'selected_option': Option.objects.get(id=int(selected_opt_id)),
+                            'is_correct': is_corr
+                        }
+                    )
+                except Exception:
+                    pass
+
+        # পার্সেন্টেজ বা প্রাপ্ত নম্বর হিসাব
+        percentage = (correct_count / total_q * 100) if total_q > 0 else 0
+
+        # রেজাল্ট ডাটাবেজে সেভ করা
+        score_result = ModelTestResult.objects.create(
+            user=request.user,
+            chapter=chapter,
+            total_questions=total_q,
+            correct_answers=correct_count,
+            incorrect_answers=incorrect_count,
+            obtained_marks=round(percentage, 2)
+        )
+
+        context = {
+            'chapter': chapter,
+            'exam_questions': exam_questions,
+            'score_result': score_result,
+            'user_answers_map': user_answers_map,
+            'submitted': True,
+            'page_title': 'অধ্যায় মডেল টেস্ট - ফলাফল',
+        }
+        return render(request, 'model-test.html', context)
+
+    context = {
+        'chapter': chapter,
+        'exam_questions': exam_questions,
+        'submitted': False,
+        'page_title': 'অধ্যায় মডেল টেস্ট',
+    }
+    return render(request, 'model-test.html', context)
+
+
+# স্টাডি ক্লাস পেজ (লগইন ছাড়াই দেখা যাবে)
 def study_classes(request):
     return render(request, 'study-classes.html')
 
-# স্টাডি সাবজেক্ট পেজ - এখানে লগইন লাগবে না, সবাই সাবজেক্টগুলো দেখতে পারবে
+# স্টাডি সাবজেক্ট পেজ
 def study_subjects(request, level):
     level = level.upper()
     if level not in ['SSC', 'HSC']:
@@ -354,14 +441,14 @@ def study_subjects(request, level):
     }
     return render(request, 'study-subject.html', context)
 
-# চ্যাপ্টার লিস্ট দেখার সময় লগইন বাধ্যতামূলক
+# চ্যাপ্টার লিস্ট দেখার সময় লগইন বাধ্যতামূলক
 @login_required
 def study_chapters(request, subject_id):
     subject = get_object_or_404(Subject, id=subject_id)
     chapters = subject.chapters.all().order_by('chapter_number')
     return render(request, 'study-chapters.html', {'subject': subject, 'chapters': chapters})
 
-# লেসন পড়ার সময় লগইন বাধ্যতামূলক
+# লেসন পড়ার সময় লগইন বাধ্যতামূলক
 @login_required
 def study_read(request, chapter_id):
     chapter = get_object_or_404(Chapter, id=chapter_id)

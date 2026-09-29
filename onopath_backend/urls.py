@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path, include  # include ইম্পোর্ট করা হয়েছে
+from django.urls import path, include  # include ইম্পোর্ট করা হয়েছে
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views 
@@ -32,6 +32,9 @@ urlpatterns = [
     path('quiz/daily/<int:chapter_id>/', views.daily_quiz_play, name='daily_quiz_play'),
     path('quiz/all/<int:chapter_id>/', views.chapter_quiz_play, name='chapter_quiz_play'),
     path('quiz/solve/<int:chapter_id>/', views.chapter_solve_view, name='chapter_solve_view'),
+    
+    # নতুন যুক্ত হলো: অধ্যায় মডেল টেস্ট রুট
+    path('quiz/model-test/<int:chapter_id>/', views.chapter_model_test_view, name='chapter_model_test'),
     
     # স্টাডি সেকশন (SSC এবং HSC লেভেল ভিত্তিক)
     path('study/', views.study_classes, name='study'), 
