@@ -81,15 +81,24 @@ class Question(models.Model):
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='questions')
     text = models.TextField(verbose_name="প্রশ্ন")
     question_type = models.CharField(max_length=10, choices=QUESTION_TYPES, default='mcq', verbose_name="প্রশ্নের ধরন")
+    
+    # নতুন যুক্ত হলো: চিত্র বিশ্লেষণ এবং সাব-প্রশ্ন বা গ-ঘ প্রশ্নের জন্য ফিল্ড দুটি
+    analysis = models.TextField(blank=True, null=True, verbose_name="চিত্র বিশ্লেষণ")
+    sub_questions = models.TextField(blank=True, null=True, verbose_name="গ ও ঘ প্রশ্ন (সাব-কোশ্চেন)")
+    
     explanation = models.TextField(blank=True, verbose_name="ব্যাখ্যা / সলভ")
     order_number = models.IntegerField(default=1, verbose_name="লুপ সিরিয়াল নম্বর")
     serial_number = models.PositiveIntegerField(default=1, verbose_name="ক্রমিক নম্বর")
     
     solution_text = models.TextField(blank=True, null=True)
     loop_serial = models.PositiveIntegerField(default=1)
+    
+    # চিত্রভিত্তিক প্রশ্নের জন্য নতুন ফিল্ড দুটি
+    diagram_svg = models.TextField(blank=True, null=True)
+    diagram_tikz = models.TextField(blank=True, null=True)
 
     class Meta:
-        # একাধিক অর্ডারিং দেওয়া নিরাপদ, যাতে সিরিয়াল সমান হলে আইডি বা লুপ সিরিয়াল অনুযায়ী ঠিক থাকে
+        # একাধিক অর্ডারিং দেওয়া নিরাপদ, যাতে সিরিয়াল সমান হলে আইডি বা লুপ সিরিয়াল অনুযায়ী ঠিক থাকে
         ordering = ['serial_number', 'id']
 
     def __str__(self):
@@ -121,7 +130,7 @@ class UserAnswer(models.Model):
 
 # ৮. নতুন যুক্ত হলো: অধ্যায় মডেল টেস্টের ফলাফল সংরক্ষণের জন্য মডেল
 class ModelTestResult(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)  # এখানে on_date এর বদলে on_delete হবে
     chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE)
     total_questions = models.IntegerField(default=30)
     correct_answers = models.IntegerField(default=0)

@@ -65,10 +65,10 @@
                 <!-- প্রতিটি কার্ডের একটি ডায়নামিক আইডি যাতে সাবমিট করার পর স্ক্রোল করে ঠিক এখানেই ফোকাস থাকে -->
                 <div class="quiz-play-card" id="question-{{ q.id }}" style="margin-bottom: 30px;">
                     
-                    <!-- Top Info Bar -->
+                    <!-- Top Info Bar (এখানে মোট প্রশ্ন সংখ্যা যুক্ত করা হয়েছে) -->
                     <div class="quiz-card-header">
                         <span class="quiz-subject-tag">⚡ {{ chapter.title|default:"পদার্থবিজ্ঞান: গতি ও বল" }}</span>
-                        <span class="quiz-step-count">প্রশ্ন {{ forloop.counter }}</span>
+                        <span class="quiz-step-count">প্রশ্ন {{ forloop.counter }} / {{ daily_mcqs|length }}</span>
                     </div>
 
                     <!-- প্রতিটি প্রশ্ন এখন আলাদা আলাদা ফর্মের ভেতরে থাকবে এবং সাবমিটের পর হ্যাশ ট্যাগ যুক্ত থাকবে -->
@@ -78,7 +78,7 @@
                         
                         <!-- Question Text -->
                         <h3 class="quiz-question">
-                           {{ forloop.counter }}. {{ q.text|safe }}
+                            {{ forloop.counter }}. {{ q.text|safe }}
                         </h3>
 
                         <!-- Options List -->
@@ -195,7 +195,7 @@
         btn.innerText = "আপডেট হচ্ছে...";
         btn.style.background = "#64748B";
 
-        // পেজটি রিফ্রেশ করে সার্ভার থেকে লেটেস্ট কুইজ ডাটা নিয়ে আসা
+        // পেজটি রিফ্রেশ করে সার্ভার থেকে লেটেস্ট কুইজ ডাটা নিয়ে আসা
         setTimeout(() => {
             location.reload();
         }, 500);

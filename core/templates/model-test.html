@@ -25,11 +25,13 @@
         .quiz-options-grid label.wrong-opt {
             background-color: #f8d7da !important;
             border-color: #f5c2c7 !important;
-            color: red !important;
+            color: #842029 !important;
             font-weight: bold !important;
         }
+        .unanswered-highlight {
+            border: 2px solid #ef4444 !important;
+        }
 
-        /* মূল নেভবার বার স্ক্রিনের একেবারে উপরে ফিক্সড */
         .navbar {
             position: sticky;
             top: 0;
@@ -37,21 +39,19 @@
             background: #ffffff;
         }
 
-        /* টাইমার হেডার বার - চিকন এবং নেভবারের সাথে ফিক্সড */
         .exam-header-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: #ffffff;
-            padding: 8px 15px; /* প্যাডিং কমানো হয়েছে যাতে পাতলা হয় */
+            padding: 8px 15px;
             border-radius: 8px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.05);
             margin-bottom: 20px;
-            margin-top: 5px; /* নেভবারের সাথে ফাঁকা ভাব কমানো হয়েছে */
+            margin-top: 5px;
             border: 1px solid #e2e8f0;
-            
             position: sticky;
-            top: 75px; /* নেভবারের ঠিক নিচেই লেগে থাকবে */
+            top: 75px;
             z-index: 999;
         }
     </style>
@@ -86,11 +86,11 @@
         <!-- Main Content Area -->
         <main class="quiz-play-container">
 
-            <!-- পরীক্ষার হেডার ও চিকন লাইভ টাইমার বার -->
+            <!-- পরীক্ষার হেডার ও লাইভ টাইমার বার -->
             <div class="exam-header-bar">
                 <div>
                     <span class="quiz-subject-tag" style="font-size: 12px; margin-bottom: 0;">⚡ {{ chapter.title }}</span>
-                    <h2 style="font-size: 14px; color: #1e293b; margin: 0; font-weight: 600;">মোট প্রশ্ন: ৩০টি | পূর্ণমান: ৩০</h2>
+                    <h2 style="font-size: 14px; color: #1e293b; margin: 0; font-weight: 600;">মোট প্রশ্ন: {{ exam_questions|length }}টি | পূর্ণমান: {{ exam_questions|length }}</h2>
                 </div>
                 {% if not submitted %}
                 <div id="timer-box" style="background: #ef4444; color: white; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 5px;">
@@ -136,7 +136,7 @@
                 {% csrf_token %}
 
                 {% for q in exam_questions %}
-                <div class="quiz-play-card" id="question-{{ q.id }}" style="margin-bottom: 25px;">
+                <div class="quiz-play-card question-block" data-q-id="{{ q.id }}" id="question-{{ q.id }}" style="margin-bottom: 25px;">
                     
                     <!-- Top Info Bar -->
                     <div class="quiz-card-header" style="margin-bottom: 10px;">
@@ -152,12 +152,16 @@
                     <!-- Options List -->
                     <div class="quiz-options-grid">
                         {% for option in q.options.all %}
-                            <!-- স্টাইলিং লজিক (সাবমিট হলে সঠিক/ভুল মার্ক করা) -->
                             {% if submitted %}
                                 {% if option.is_correct %}
                                     <label class="quiz-opt-btn correct-opt">
-                                        <input type="radio" name="question_{{ q.id }}" value="{{ option.id }}" disabled style="margin-right: 8px;">
+                                        <input type="radio" name="question_{{ q.id }}" value="{{ option.id }}" disabled {% if q.selected_option_id == option.id %}checked{% endif %} style="margin-right: 8px;">
                                         {{ option.text }} (সঠিক উত্তর)
+                                    </label>
+                                {% elif q.selected_option_id == option.id %}
+                                    <label class="quiz-opt-btn wrong-opt">
+                                        <input type="radio" name="question_{{ q.id }}" value="{{ option.id }}" disabled checked style="margin-right: 8px;">
+                                        {{ option.text }} (আপনার উত্তর)
                                     </label>
                                 {% else %}
                                     <label class="quiz-opt-btn">
@@ -174,7 +178,7 @@
                         {% endfor %}
                     </div>
 
-                    <!-- Explanation Section (সাবমিটের পর দেখাবে) -->
+                    <!-- Explanation Section -->
                     {% if submitted and q.explanation %}
                     <div class="quiz-explanation" style="margin-top: 15px; display: block;">
                         <h4>💡 ব্যাখ্যা:</h4>
@@ -188,7 +192,7 @@
                 <!-- সাবমিট বাটন -->
                 {% if not submitted %}
                 <div style="text-align: center; margin: 30px 0;">
-                    <button type="submit" onclick="return confirm('আপনি কি নিশ্চিতভাবে মডেল টেস্ট জমা দিতে চান?');" style="background: #10b981; color: white; border: none; padding: 12px 35px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transition: all 0.3s ease;">
+                    <button type="submit" style="background: #10b981; color: white; border: none; padding: 12px 35px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transition: all 0.3s ease;">
                         মডেল টেস্ট জমা দিন (Submit) 📩
                     </button>
                 </div>
@@ -203,10 +207,10 @@
         </footer>
     </div>
 
-    <!-- ৩০ মিনিটের কাউন্টডাউন টাইমার স্ক্রিপ্ট -->
     {% if not submitted %}
     <script>
         let totalTime = 30 * 60; // ৩০ মিনিট = ১৮০০ সেকেন্ড
+        let isAutoSubmitting = false;
         const timerDisplay = document.getElementById('time-left');
         const form = document.getElementById('model-test-form');
 
@@ -221,12 +225,51 @@
 
             if (totalTime <= 0) {
                 clearInterval(timer);
+                isAutoSubmitting = true;
                 alert('আপনার নির্ধারিত ৩০ মিনিট সময় শেষ হয়েছে! খাতা স্বয়ংক্রিয়ভাবে জমা হয়ে যাচ্ছে।');
                 form.submit();
             } else {
                 totalTime--;
             }
         }, 1000);
+
+        form.addEventListener('submit', function (e) {
+            if (isAutoSubmitting) {
+                return true;
+            }
+
+            const questionBlocks = document.querySelectorAll('.question-block');
+            let firstUnanswered = null;
+            let unansweredCount = 0;
+
+            questionBlocks.forEach(block => {
+                const qId = block.getAttribute('data-q-id');
+                const checked = form.querySelector(`input[name="question_${qId}"]:checked`);
+                block.classList.remove('unanswered-highlight');
+
+                if (!checked) {
+                    unansweredCount++;
+                    block.classList.add('unanswered-highlight');
+                    if (!firstUnanswered) {
+                        firstUnanswered = block;
+                    }
+                }
+            });
+
+            if (unansweredCount > 0) {
+                e.preventDefault();
+                alert(`সবগুলো প্রশ্নের উত্তর দিন! এখনো ${unansweredCount}টি প্রশ্নের উত্তর দেওয়া হয়নি।`);
+                if (firstUnanswered) {
+                    firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return false;
+            }
+
+            if (!confirm('আপনি কি নিশ্চিতভাবে মডেল টেস্ট জমা দিতে চান?')) {
+                e.preventDefault();
+                return false;
+            }
+        });
     </script>
     {% endif %}
 

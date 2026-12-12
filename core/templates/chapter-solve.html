@@ -10,20 +10,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'style.css' %}">
 <script>
-  MathJax = {
-    tex: {
-      inlineMath: [['$', '$'], ['\\(', '\\)']],
-      packages: {'[+]': ['ams']}
-    },
-    chtml: {
-      fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
-    }
-  };
+    MathJax = {
+        tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            packages: {'[+]': ['ams']}
+        },
+        chtml: {
+            fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
+        }
+    };
 </script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    
 </head>
 <body>
+
+    <!-- ফিক্সড/স্টিকি লাইভ সিঙ্ক বাটন -->
+    <div style="position: fixed; top: 110px; left: 20px; z-index: 1000;">
+        <button onclick="fetchLiveSync()" id="syncBtn" style="background: #2563EB; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: 'Hind Siliguri', sans-serif; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
+            🔄 লাইভ সিঙ্ক
+        </button>
+    </div>
 
     <div class="hero-container">
         <!-- Header -->
@@ -51,24 +57,77 @@
         </header>
 
         <!-- Main Page Area -->
-        <main class="page-content" style="max-width: 800px; margin: 0 auto; padding: 30px 15px;">
+        <main class="page-content" style="max-width: 850px; margin: 0 auto; padding: 30px 15px;">
+
             <div class="page-title" style="text-align: center; margin-bottom: 30px;">
                 <h2>💡 {{ chapter.title }}: সলভ কোশ্চেন</h2>
-                <p>এই অধ্যায়ের গাণিতিক ও সৃজনশীল প্রশ্নগুলোর বিস্তারিত সমাধান</p>
+                <p>এই অধ্যায়ের গাণিতিক ও সৃজনশীল প্রশ্নগুলোর বিস্তারিত সমাধান</p>
             </div>
 
-            <div class="solve-list">
+            <!-- সলভ লিস্ট কন্টেইনার -->
+            <div class="solve-list" id="solveListContainer">
                 {% for q in solve_questions %}
-                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px;">
-                        <h4 style="color: #1E293B; margin-bottom: 10px; font-size: 18px;">প্রশ্ন {{ forloop.counter }}: {{ q.text|safe }}</h4>
+                    <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 25px;">
+                        
+                        <!-- প্রশ্ন বা উদ্দীপক শিরোনাম -->
+                        <h4 style="color: #1E293B; margin-bottom: 15px; font-size: 18px; line-height: 1.5;">
+                            প্রশ্ন {{ forloop.counter }}: {{ q.text|safe }}
+                        </h4>
+                        
+                        <!-- চিত্র বিশ্লেষণ ও এসভিজি (SVG) গ্রাফ বা চিত্র (যদি থাকে) -->
+                        {% if q.analysis or q.diagram_svg %}
+                            <div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; margin: 15px 0; background: #F8FAFC; padding: 15px; border-radius: 8px; border: 1px solid #E2E8F0;">
+                                
+                                <!-- বামপাশে চিত্র বিশ্লেষণ (ডাটাবেজ থেকে ডাইনামিক আসবে) -->
+                                {% if q.analysis %}
+                                    <div style="flex: 1; min-width: 280px; color: #334155; line-height: 1.6;">
+                                        <strong style="color: #1E293B; display: block; margin-bottom: 8px;">চিত্র বিশ্লেষণ:</strong>
+                                        {{ q.analysis|safe }}
+                                    </div>
+                                {% endif %}
+
+                                <!-- ডানপাশে এসভিজি (SVG) গ্রাফ বা চিত্র -->
+                                {% if q.diagram_svg %}
+                                    <div style="flex: 1; min-width: 280px; text-align: center; background: #ffffff; padding: 10px; border-radius: 6px; border: 1px solid #CBD5E1; overflow-x: auto;">
+                                        {{ q.diagram_svg|safe }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <!-- সাধারণ ইমেজ থাকলে -->
                         {% if q.image %}
-                            <div style="margin: 10px 0;">
+                            <div style="margin: 12px 0;">
                                 <img src="{{ q.image.url }}" alt="Question Image" style="max-width: 100%; border-radius: 6px;">
                             </div>
                         {% endif %}
-                        <div style="background: #F8FAFC; padding: 15px; border-radius: 8px; margin-top: 12px; border-left: 4px solid #2563EB;">
-                            <strong style="color: #2563EB; display: block; margin-bottom: 5px;">সমাধান ও ব্যাখ্যা:</strong>
-                            <p style="color: #475569; line-height: 1.6; margin: 0;">{{ q.explanation|safe }}</p>
+
+                        <!-- গ ও ঘ প্রশ্ন বা সাব-কোশ্চেন (ডাটাবেজ থেকে ডাইনামিক আসবে) -->
+                        {% if q.sub_questions %}
+                            <div style="margin: 20px 0; padding: 15px; background: #FFF; border: 1px dashed #94A3B8; border-radius: 8px; color: #334155; line-height: 1.6;">
+                                {{ q.sub_questions|safe }}
+                            </div>
+                        {% endif %}
+
+                        <!-- সমাধান ও ব্যাখ্যা অংশ -->
+                        <div style="background: #F1F5F9; padding: 20px; border-radius: 8px; margin-top: 15px; border-left: 5px solid #2563EB;">
+                            
+                            <h3 style="color: #1E293B; border-bottom: 2px solid #CBD5E1; padding-bottom: 8px; margin-top: 0; margin-bottom: 15px; font-size: 18px;">✍️ বিস্তারিত সমাধান</h3>
+
+                            {% if q.solution_text %}
+                                <div style="color: #1E293B; line-height: 1.7;">
+                                    {{ q.solution_text|safe }}
+                                </div>
+                            {% endif %}
+
+                            <!-- সংক্ষিপ্ত ব্যাখ্যা বা মাস্টার স্কিল -->
+                            {% if q.explanation %}
+                                <div style="border-top: 1px solid #CBD5E1; padding-top: 12px; margin-top: 15px;">
+                                    <strong style="color: #2563EB; display: block; margin-bottom: 6px;">💡 মাস্টার স্কিল ও সারসংক্ষেপ:</strong>
+                                    <p style="color: #475569; line-height: 1.6; margin: 0;">{{ q.explanation|safe }}</p>
+                                </div>
+                            {% endif %}
+
                         </div>
                     </div>
                 {% empty %}
@@ -89,6 +148,37 @@
             <div class="footer-quote"><span>📚</span> "সহজ পাঠে তৈরি হোক সুন্দর আগামী"</div>
         </footer>
     </div>
+
+    <!-- স্ক্রিপ্ট -->
+    <script>
+        function fetchLiveSync() {
+            const btn = document.getElementById('syncBtn');
+            btn.innerText = "🔄 সিঙ্ক হচ্ছে...";
+            btn.style.opacity = "0.7";
+
+            fetch(window.location.href)
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newSolveList = doc.getElementById('solveListContainer').innerHTML;
+                    
+                    document.getElementById('solveListContainer').innerHTML = newSolveList;
+
+                    if (window.MathJax && window.MathJax.typesetPromise) {
+                        window.MathJax.typesetPromise();
+                    }
+
+                    btn.innerText = "🔄 লাইভ সিঙ্ক";
+                    btn.style.opacity = "1";
+                })
+                .catch(err => {
+                    console.error("Live sync failed: ", err);
+                    btn.innerText = "🔄 লাইভ সিঙ্ক";
+                    btn.style.opacity = "1";
+                });
+        }
+    </script>
 
 </body>
 </html>

@@ -339,63 +339,68 @@ def chapter_solve_view(request, chapter_id):
     return render(request, 'chapter-solve.html', context)
 
 
-# ঘ. অধ্যায় মডেল টেস্ট ভিউ (৩০টি এমসিকিউ ও ৩০ মিনিটের পরীক্ষা) - সিরিয়াল নম্বর অনুযায়ী সাজানো
+# ঘ. অধ্যায় মডেল টেস্ট ভিউ (৩০টি এমসিকিউ ও ৩০ মিনিটের পরীক্ষা)
 @login_required
 def chapter_model_test_view(request, chapter_id):
     chapter = get_object_or_404(Chapter, id=chapter_id)
-    all_mcqs = list(Question.objects.filter(quiz__chapter=chapter, question_type='mcq').order_by('serial_number', 'id'))
-    
-    # অধ্যায়ের প্রশ্নগুলো থেকে রেন্ডমলি সর্বোচ্চ ৩০টি প্রশ্ন বাছাই করা
-    if len(all_mcqs) >= 30:
-        exam_questions = random.sample(all_mcqs, 30)
-    else:
-        exam_questions = all_mcqs  # যদি ৩০টির কম থাকে তবে যতগুলো আছে
+    session_key = f'model_test_q_ids_{chapter_id}'
 
-    score_result = None
-    user_answers_map = {}
+    all_mcqs_qs = Question.objects.filter(
+        quiz__chapter=chapter,
+        question_type='mcq'
+    ).order_by('serial_number', 'id').prefetch_related('options')
+    all_mcqs_map = {q.id: q for q in all_mcqs_qs}
+    all_mcq_ids = list(all_mcqs_map.keys())
 
     if request.method == 'POST':
+        saved_ids = request.session.get(session_key)
+        if saved_ids:
+            exam_questions = [all_mcqs_map[qid] for qid in saved_ids if qid in all_mcqs_map]
+        else:
+            exam_questions = list(all_mcqs_qs[:30])
+
         correct_count = 0
         incorrect_count = 0
         total_q = len(exam_questions)
+        user_answers_map = {}
 
         for q in exam_questions:
-            selected_opt_id = request.POST.get(f'question_{q.id}')
-            if selected_opt_id:
+            selected_opt_id_raw = request.POST.get(f'question_{q.id}')
+            q.selected_option_id = None
+            is_corr = False
+            selected_opt = None
+
+            if selected_opt_id_raw:
                 try:
-                    selected_opt = Option.objects.get(id=int(selected_opt_id))
-                    user_answers_map[q.id] = selected_opt.id
-                    if selected_opt.is_correct:
-                        correct_count += 1
-                        is_corr = True
+                    selected_opt_id = int(selected_opt_id_raw)
+                    selected_opt = next((opt for opt in q.options.all() if opt.id == selected_opt_id), None)
+                    if selected_opt:
+                        q.selected_option_id = selected_opt.id
+                        user_answers_map[q.id] = selected_opt.id
+                        if selected_opt.is_correct:
+                            correct_count += 1
+                            is_corr = True
+                        else:
+                            incorrect_count += 1
                     else:
                         incorrect_count += 1
-                        is_corr = False
-                except Option.DoesNotExist:
+                except (ValueError, TypeError):
                     incorrect_count += 1
-                    is_corr = False
             else:
                 incorrect_count += 1
-                is_corr = False
 
-            # ইউজারের উত্তর সেভ করে রাখা
-            if selected_opt_id:
-                try:
-                    UserAnswer.objects.update_or_create(
-                        user=request.user,
-                        question=q,
-                        defaults={
-                            'selected_option': Option.objects.get(id=int(selected_opt_id)),
-                            'is_correct': is_corr
-                        }
-                    )
-                except Exception:
-                    pass
+            if selected_opt:
+                UserAnswer.objects.update_or_create(
+                    user=request.user,
+                    question=q,
+                    defaults={
+                        'selected_option': selected_opt,
+                        'is_correct': is_corr
+                    }
+                )
 
-        # পার্সেন্টেজ বা প্রাপ্ত নম্বর হিসাব
         percentage = (correct_count / total_q * 100) if total_q > 0 else 0
 
-        # রেজাল্ট ডাটাবেজে সেভ করা
         score_result = ModelTestResult.objects.create(
             user=request.user,
             chapter=chapter,
@@ -404,6 +409,9 @@ def chapter_model_test_view(request, chapter_id):
             incorrect_answers=incorrect_count,
             obtained_marks=round(percentage, 2)
         )
+
+        # সাবমিট সম্পন্ন হলে সেশনের প্রশ্ন আইডি মুছে ফেলা
+        request.session.pop(session_key, None)
 
         context = {
             'chapter': chapter,
@@ -414,6 +422,15 @@ def chapter_model_test_view(request, chapter_id):
             'page_title': 'অধ্যায় মডেল টেস্ট - ফলাফল',
         }
         return render(request, 'model-test.html', context)
+
+    # GET রিকোয়েস্ট: নতুন পরীক্ষা শুরু হলে ৩০টি প্রশ্ন বাছাই ও সেশনে সংরক্ষণ
+    if len(all_mcq_ids) >= 30:
+        selected_ids = random.sample(all_mcq_ids, 30)
+    else:
+        selected_ids = all_mcq_ids
+
+    request.session[session_key] = selected_ids
+    exam_questions = [all_mcqs_map[qid] for qid in selected_ids]
 
     context = {
         'chapter': chapter,

@@ -1,364 +1,313 @@
+
 import os
 import django
+from django.db import transaction
 
+# ১. Django Environment Setup
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'onopath_backend.settings')
 django.setup()
 
-from core.models import Quiz, Question, Option, Chapter
+from core.models import Chapter, Quiz, Question, Option
 
-target_chapter = Chapter.objects.get(id=2)
-quiz_instance = Quiz.objects.get(chapter=target_chapter)
 
-# অধ্যায় ২: ভৌত রাশি ও পরিমাপ (প্রশ্ন ৩১ থেকে ৬০)
-questions_data = [
+# ============================================================
+# PHYSICS — CHAPTER 4: কাজ, ক্ষমতা ও শক্তি (Work, Power and Energy)
+# MCQ BATCH 6 (FINAL) — SERIAL 186 TO 200 (15 MCQs)
+# TOPIC: বহুপদী সমাপ্তিসূচক (i, ii, iii) ও অভিন্ন তথ্যভিত্তিক উদ্দীপক
+# ============================================================
+
+QUIZ_TITLE = "অধ্যায় ৪: কাজ, ক্ষমতা ও শক্তি — MCQ ব্যাংক"
+QUIZ_DESCRIPTION = "কাজ, ক্ষমতা ও শক্তি অধ্যায়ের পূর্ণাঙ্গ MCQ ব্যাংক।"
+
+
+batch_6_mcqs = [
     {
-        "serial": 31,
-        "text": "কোনো রাশির প্রকৃত মান 5.0 cm এবং পরিমাপকৃত মান 5.2 cm হলে, পরম ত্রুটি (Absolute error) কত?",
-        "options": [
-            {"text": "ক) 0.2 cm", "is_correct": True},
-            {"text": "খ) 10.2 cm", "is_correct": False},
-            {"text": "গ) 0.02 cm", "is_correct": False},
-            {"text": "ঘ) 5.1 cm", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>পরম ত্রুটি = |পরিমাপকৃত মান - প্রকৃত মান| = |5.2 - 5.0| = 0.2 cm।"
-    },
-    {
-        "serial": 32,
-        "text": "শতকরা ত্রুটি (Percentage error) নির্ণয়ের সঠিক সূত্র কোনটি?",
-        "options": [
-            {"text": "ক) \\(\\frac{\\text{প্রকৃত মান}}{\\text{পরম ত্রুটি}} \\times 100\\%\\)", "is_correct": False},
-            {"text": "খ) \\(\\frac{\\text{পরম ত্রুটি}}{\\text{প্রকৃত মান}} \\times 100\\%\\)", "is_correct": True},
-            {"text": "গ) \\(\\text{পরম ত্রুটি} \\times \\text{প্রকৃত মান} \\times 100\\%\\)", "is_correct": False},
-            {"text": "ঘ) \\(\\frac{\\text{পরিমাপকৃত মান}}{\\text{ত্রুটি}} \\times 10\\%\\)", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>শতকরা ত্রুটি = \\(\\left(\\frac{\\text{পরম ত্রুটি}}{\\text{প্রকৃত মান}}\\right) \\times 100\\%\\)"
-    },
-    {
-        "serial": 33,
-        "text": "সংখ্যা \\(0.00450\\)-এ সার্থক অঙ্কের (Significant figures) সংখ্যা কয়টি?",
-        "options": [
-            {"text": "ক) ৫টি", "is_correct": False},
-            {"text": "খ) ২টি", "is_correct": False},
-            {"text": "গ) ৩টি", "is_correct": True},
-            {"text": "ঘ) ৪টি", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>দশমিক বিন্দুর পরের এবং প্রথম অশূন্য অঙ্কের (এখানে 4) আগের শূন্যগুলো সার্থক অঙ্ক নয়। তবে শেষের শূন্য সার্থক। তাই এখানে সার্থক অঙ্ক হলো 4, 5 এবং 0 অর্থাৎ মোট **৩টি**।"
-    },
-    {
-        "serial": 34,
-        "text": "সংখ্যা \\(3.050 \\times 10^4\\)-এ সার্থক অঙ্ক কয়টি?",
-        "options": [
-            {"text": "ক) ১টি", "is_correct": False},
-            {"text": "খ) ২টি", "is_correct": False},
-            {"text": "গ) ৩টি", "is_correct": False},
-            {"text": "ঘ) ৪টি", "is_correct": True}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>দুইটি অশূন্য অঙ্কের মাঝখানের শূন্য এবং দশমাংশের সর্বডানের শূন্য সার্থক অঙ্ক। এখানে 3, 0, 5 ও 0—সব মিলিয়ে মোট **৪টি** সার্থক অঙ্ক রয়েছে।"
-    },
-    {
-        "serial": 35,
-        "text": "কোনো সংখ্যাকে \\(M \\times 10^n\\) আকারে প্রকাশ করার শর্তে 'M'-এর মান কত হতে হবে?",
-        "options": [
-            {"text": "ক) \\(1 \\le M < 10\\)", "is_correct": True},
-            {"text": "খ) \\(0 < M \\le 100\\)", "is_correct": False},
-            {"text": "গ) \\(-10 < M < 10\\)", "is_correct": False},
-            {"text": "ঘ) \\(M > 10\\)", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>বৈজ্ঞানিক বা আদর্শ রূপের শর্তানুযায়ী \\(M\\)-এর মান ১ বা তার বেশি কিন্তু ১০ থেকে ছোট হতে হবে (অর্থাৎ \\(1 \\le M < 10\\)) এবং \\(n\\) একটি পূর্ণসংখ্যা।"
-    },
-    {
-        "serial": 36,
-        "text": "\\(0.000056\\)-এর বৈজ্ঞানিক বা আদর্শ রূপ নিচের কোনটি?",
-        "options": [
-            {"text": "ক) \\(56 \\times 10^{-6}\\)", "is_correct": False},
-            {"text": "খ) \\(5.6 \\times 10^{-5}\\)", "is_correct": True},
-            {"text": "গ) \\(0.56 \\times 10^{-4}\\)", "is_correct": False},
-            {"text": "ঘ) \\(5.6 \\times 10^{5}\\)", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>দশমিক বিন্দুকে ৫ ঘর ডানে সরালে \\(5.6 \\times 10^{-5}\\) পাওয়া যায়।"
-    },
-    {
-        "serial": 37,
-        "text": "\\(4500000\\)-কে বৈজ্ঞানিক আকারে প্রকাশ করলে নিচের কোনটি হবে?",
-        "options": [
-            {"text": "ক) \\(45 \\times 10^5\\)", "is_correct": False},
-            {"text": "খ) \\(4.5 \\times 10^5\\)", "is_correct": False},
-            {"text": "গ) \\(4.5 \\times 10^6\\)", "is_correct": True},
-            {"text": "ঘ) \\(0.45 \\times 10^7\\)", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>\\(4.5 \\times 10^6\\) হলো এর সঠিক বৈজ্ঞানিক রূপ।"
-    },
-    {
-        "serial": 38,
-        "text": "পরিমাপের ক্ষেত্রে ত্রুটি ঘটার প্রধান কারণ কোনটি?",
-        "options": [
-            {"text": "ক) শুধু যন্ত্রের অনুপযুক্ততা", "is_correct": False},
-            {"text": "খ) পরীক্ষকের দৃষ্টিশক্তি দুর্বল হওয়া", "is_correct": False},
-            {"text": "গ) প্রাকৃতিক দুর্যোগ", "is_correct": False},
-            {"text": "ঘ) যন্ত্রের ত্রুটি, পরিবেশগত প্রভাব ও পরীক্ষকের অসাবধানতা", "is_correct": True}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>যন্ত্রের ত্রুটি, পরিবেশের প্রভাব (যেমন তাপমাত্রা পরিবর্তন) এবং পরীক্ষকের ব্যক্তিগত অসাবধানতার কারণে পরিমাপে ত্রুটি ঘটে।"
-    },
-    {
-        "serial": 39,
-        "text": "সংখ্যা \\(5000\\)-এ যদি সার্থক অঙ্ক ৩টি বোঝাতে হয়, তবে এটিকে কীভাবে লিখতে হবে?",
-        "options": [
-            {"text": "ক) \\(5.00 \\times 10^3\\)", "is_correct": True},
-            {"text": "খ) \\(50 \\times 10^2\\)", "is_correct": False},
-            {"text": "গ) \\(5000\\)", "is_correct": False},
-            {"text": "ঘ) \\(0.500 \\times 10^4\\)", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>স্পষ্টভাবে সার্থক অঙ্ক বোঝাতে একে বৈজ্ঞানিক রূপ \\(5.00 \\times 10^3\\)-এ লিখতে হবে, যেখানে ৩টি সার্থক অঙ্ক স্পষ্ট।"
-    },
-    {
-        "serial": 40,
-        "text": "দুটি রাশির গুণফল বা ভাগের ক্ষেত্রে চূড়ান্ত ফলাফলে সার্থক অঙ্কের সংখ্যা কয়টি রাখা উচিত?",
-        "options": [
-            {"text": "ক) সর্বোচ্চ সার্থক অঙ্ক বিশিষ্ট রাশির সমান", "is_correct": False},
-            {"text": "খ) সর্বনিম্ন সার্থক অঙ্ক বিশিষ্ট রাশির সমান", "is_correct": True},
-            {"text": "গ) সবসময় নির্দিষ্ট ৫টি", "is_correct": False},
-            {"text": "ঘ) সার্থক অঙ্কের কোনো নিয়মের প্রয়োজন নেই", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>গুণ বা ভাগের সময় যে রাশিতে সর্বনিম্ন সার্থক অঙ্ক থাকে, চূড়ান্ত ফলাফলেও ঠিক সেই কয়টি সার্থক অঙ্ক রাখতে হয়।"
-    },
-    {
-        "serial": 41,
-        "text": "একটি আয়তাকার বস্তুর দৈর্ঘ্য \\(5.2 \\text{ cm}\\) এবং প্রস্থ \\(3.1 \\text{ cm}\\) পরিমাপ করা হলো। ক্ষেত্রফলের গণনায় কতটি সার্থক অঙ্ক থাকা উচিত?",
-        "options": [
-            {"text": "ক) ১টি", "is_correct": False},
-            {"text": "খ) ৩টি", "is_correct": False},
-            {"text": "গ) ২টি", "is_correct": True},
-            {"text": "ঘ) ৪টি", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>এখানে দৈর্ঘ্য ও প্রস্থ উভয়েরই সার্থক অঙ্ক ২টি (5.2 এবং 3.1)। তাই গুণফলের ক্ষেত্রফলেও সার্থক অঙ্ক **২টি** হওয়া উচিত।"
-    },
-    {
-        "serial": 42,
-        "text": "দৈর্ঘ্য পরিমাপের ক্ষেত্রে স্লাইড ক্যালিপার্সের সাহায্যে সর্বোচ্চ কত নিখুঁত মান পাওয়া সম্ভব?",
-        "options": [
-            {"text": "ক) 1.0 cm", "is_correct": False},
-            {"text": "খ) 0.1 cm", "is_correct": False},
-            {"text": "গ) 0.001 cm", "is_correct": False},
-            {"text": "ঘ) 0.01 cm", "is_correct": True}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>সাধারণ স্লাইড ক্যালিপার্সের লঘিষ্ঠ ধ্রুবক \\(0.01 \\text{ cm}\\) বা \\(0.1 \\text{ mm}\\) হওয়ায় এটি এই মাত্রার নিখুঁত মান দিতে পারে।"
-    },
-    {
-        "serial": 43,
-        "text": "যাদৃচ্ছিক ত্রুটি (Random error) দূর করার সবচেয়ে কার্যকর উপায় কোনটি?",
-        "options": [
-            {"text": "ক) বারবার পরিমাপ নিয়ে গড় মান নির্ণয় করা", "is_correct": True},
-            {"text": "খ) যন্ত্র পরিবর্তন করা", "is_correct": False},
-            {"text": "গ) তাপমাত্রা বাড়ানো", "is_correct": False},
-            {"text": "ঘ) একবার নিখুঁতভাবে মাপা", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>যাদৃচ্ছিক বা অনির্দিষ্ট ত্রুটি কমাতে একই পরিমাপ বারবার নিয়ে সেগুলোর **গড় মান (Average value)** বের করতে হয়।"
-    },
-    {
-        "serial": 44,
-        "text": "সংখ্যা \\(10.050\\)-এ সার্থক অঙ্কের সংখ্যা কত?",
-        "options": [
-            {"text": "ক) ৩টি", "is_correct": False},
-            {"text": "খ) ৫টি", "is_correct": True},
-            {"text": "গ) ৪টি", "is_correct": False},
-            {"text": "ঘ) ২টি", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>দুইটি অশূন্য অঙ্কের মাঝখানের শূন্য এবং দশমিকের পরের শেষ শূন্য—সবগুলোই সার্থক। এখানে সার্থক অঙ্ক হলো 1, 0, 0, 5 এবং 0 অর্থাৎ মোট **৫টি**।"
-    },
-    {
-        "serial": 45,
-        "text": "পরিমাপের ক্ষেত্রে ত্রুটি সম্পর্কিত নিচের কোন বক্তব্যটি সঠিক?<br>i. শূন্য ত্রুটি একটি যান্ত্রিক ত্রুটি<br>ii. লম্বন ত্রুটি পরীক্ষকের অসাবধানতার কারণে ঘটে<br>iii. পরম ত্রুটির কোনো একক থাকে না<br>নিচের কোনটি সঠিক?",
-        "options": [
-            {"text": "ক) i ও iii", "is_correct": False},
-            {"text": "খ) ii ও iii", "is_correct": False},
-            {"text": "গ) i ও ii", "is_correct": True},
-            {"text": "ঘ) i, ii ও iii", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>শূন্য ত্রুটি যন্ত্রের গঠনগত যান্ত্রিক ত্রুটি এবং লম্বন ত্রুটি চোখের ভুল অবস্থানের কারণে ঘটে। তবে পরম ত্রুটির নির্দিষ্ট একক থাকে (যেমন সেন্টিমিটার বা মিটার), তাই ৩ নম্বর বিবৃতিটি ভুল। সুতরাং সঠিক হলো i ও ii।"
-    },
-    {
-        "serial": 46,
-        "text": "একটি বস্তুর ভর 50 kg এবং আয়তন \\(2 \\text{ m}^3\\) হলে, এর ঘনত্ব কত?",
-        "options": [
-            {"text": "ক) 25 kg/m³", "is_correct": True},
-            {"text": "খ) 100 kg/m³", "is_correct": False},
-            {"text": "গ) 50 kg/m³", "is_correct": False},
-            {"text": "ঘ) 12.5 kg/m³", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>ঘনত্ব \\(\\rho = \\frac{\\text{ভর}}{\\text{আয়তন}} = \\frac{50}{2} = 25 \\text{ kg/m}^3\\)"
-    },
-    {
-        "serial": 47,
-        "text": "বিশুদ্ধ পানির ঘনত্ব কত?",
-        "options": [
-            {"text": "ক) 100 kg/m³", "is_correct": False},
-            {"text": "খ) 1000 kg/m³", "is_correct": True},
-            {"text": "গ) 10 kg/m³", "is_correct": False},
-            {"text": "ঘ) 980 kg/m³", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>\\(4^\\circ \\text{C}\\) তাপমাত্রায় বিশুদ্ধ পানির সর্বোচ্চ ঘনত্ব \\(1000 \\text{ kg/m}^3\\) (বা \\(1 \\text{ g/cm}^3\\))।"
-    },
-    {
-        "serial": 48,
-        "text": "কোনো গোলকের ব্যাসার্ধ r হলে এর আয়তন V নির্ণয়ের সঠিক সূত্র কোনটি?",
-        "options": [
-            {"text": "ক) \\(V = 4\\pi r^2\\)", "is_correct": False},
-            {"text": "খ) \\(V = \\frac{1}{3}\\pi r^3\\)", "is_correct": False},
-            {"text": "গ) \\(V = \\frac{4}{3}\\pi r^3\\)", "is_correct": True},
-            {"text": "ঘ) \\(V = 2\\pi r^3\\)", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>গোলকের আয়তনের সূত্র হলো \\(V = \\frac{4}{3}\\pi r^3\\)।"
-    },
-    {
-        "serial": 49,
-        "text": "একটি সিলিন্ডারের ব্যাসার্ধ r এবং উচ্চতা h হলে, এর আয়তনের সূত্র কোনটি?",
-        "options": [
-            {"text": "ক) \\(2\\pi rh\\)", "is_correct": False},
-            {"text": "খ) \\(\\frac{1}{3}\\pi r^2 h\\)", "is_correct": False},
-            {"text": "গ) \\(4\\pi r^2 h\\)", "is_correct": False},
-            {"text": "ঘ) \\(\\pi r^2 h\\)", "is_correct": True}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>সিলিন্ডারের আয়তন = ভূমির ক্ষেত্রফল × উচ্চতা = \\(\\pi r^2 h\\)।"
-    },
-    {
-        "serial": 50,
-        "text": "পরিমাপের ক্ষেত্রে 'লঘিষ্ঠ ধ্রুবক' (Least count) যত কম হয়, যন্ত্রটি দিয়ে পরিমাপ তত কী হয়?",
-        "options": [
-            {"text": "ক) বেশি সূক্ষ্ম ও নিখুঁত হয়", "is_correct": True},
-            {"text": "খ) বেশি ত্রুটিপূর্ণ হয়", "is_correct": False},
-            {"text": "গ) কম নিখুঁত হয়", "is_correct": False},
-            {"text": "ঘ) কোনো প্রভাব ফেলে না", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>লঘিষ্ঠ ধ্রুবক যত কম হয়, যন্ত্রের সাহায্যে তত সূক্ষ্ম বা নিখুঁত পরিমাপ পাওয়া যায়।"
-    },
-    {
-        "serial": 51,
-        "text": "কোনো বস্তুর ভর m এবং এর উপাদানের ঘনত্ব \\(\\rho\\) হলে, বস্তুটির আয়তন V নির্ণয়ের সূত্র কোনটি?",
-        "options": [
-            {"text": "ক) \\(V = m \\times \\rho\\)", "is_correct": False},
-            {"text": "খ) \\(V = \\frac{m}{\\rho}\\)", "is_correct": True},
-            {"text": "গ) \\(V = \\frac{\\rho}{m}\\)", "is_correct": False},
-            {"text": "ঘ) \\(V = m - \\rho\\)", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>আমরা জানি, \\(\\rho = \\frac{m}{V}\\), সুতরাং আয়তন \\(V = \\frac{m}{\\rho}\\)।"
-    },
-    {
-        "serial": 52,
-        "text": "আন্তর্জাতিক একক পদ্ধতি (SI)-তে সময়ের একক কী?",
-        "options": [
-            {"text": "ক) মিনিট", "is_correct": False},
-            {"text": "খ) ঘণ্টা", "is_correct": False},
-            {"text": "গ) সেকেন্ড", "is_correct": True},
-            {"text": "ঘ) দিন", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>সময়ের এসআই একক হলো সেকেন্ড (s)।"
-    },
-    {
-        "serial": 53,
-        "text": "নিচের কোনটি লব্ধ রাশির উদাহরণ?",
-        "options": [
-            {"text": "ক) দৈর্ঘ্য", "is_correct": False},
-            {"text": "খ) ভর", "is_correct": False},
-            {"text": "গ) তাপমাত্রা", "is_correct": False},
-            {"text": "ঘ) ত্বরণ", "is_correct": True}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>ত্বরণ হলো একটি লব্ধ রাশি, কারণ এটি বেগ ও সময়ের ওপর নির্ভরশীল। অন্যদিকে দৈর্ঘ্য, ভর ও সময় হলো মৌলিক রাশি।"
-    },
-    {
-        "serial": 54,
-        "text": "একটি আদর্শ পরিমাপের ক্ষেত্রে নিচের কোন শর্তটি অপরিহার্য?<br>i. পরিমাপের একটি সুবিধাজনক একক থাকতে হবে<br>ii. এককের মান সকলের কাছে স্পষ্ট ও নির্দিষ্ট হতে হবে<br>iii. পরিমাপটি সবসময় নিখুঁত ও ত্রুটিমুক্ত হতে হবে<br>নিচের কোনটি সঠিক?",
+        "serial": 186,
+        "text": "কাজের ক্ষেত্রে নিচের কোন বক্তব্যগুলো সঠিক?<br>(i) কাজ একটি স্কেলার রাশি<br>(ii) বল ও সরণ পরস্পর লম্ব হলে কাজ শূন্য হয়<br>(iii) কাজের SI একক ওয়াট",
+        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>(i) কাজের মান আছে কিন্তু নিজস্ব দিক নেই, তাই এটি স্কেলার রাশি—সঠিক।<br>(ii) $\\theta = 90^\\circ$ হলে $W = Fs\\cos 90^\\circ = 0$—সঠিক।<br>(iii) কাজের SI একক জুল ($\\mathrm{J}$), ওয়াট ($\\mathrm{W}$) হলো ক্ষমতার একক—ভুল।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>খ) i ও iii:</strong> (iii) ভুল।<br><strong>গ) ii ও iii:</strong> (iii) ভুল।<br><strong>ঘ) i, ii ও iii:</strong> (iii) ভুল।<br><br><strong>মনে রাখবে:</strong> <strong>কাজের একক জুল, ক্ষমতার একক ওয়াট।</strong>",
         "options": [
             {"text": "ক) i ও ii", "is_correct": True},
             {"text": "খ) i ও iii", "is_correct": False},
             {"text": "গ) ii ও iii", "is_correct": False},
-            {"text": "ঘ) i, ii ও iii", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>একটি গ্রহণযোগ্য পরিমাপের জন্য সুবিধাজনক একক থাকা এবং তার মান সর্বজনস্বীকৃত ও নির্দিষ্ট হওয়া আবশ্যক। তবে শতভাগ ত্রুটিমুক্ত পরিমাপ প্রায় অসম্ভব, তাই সাধারণ কাঠামোর বিচারে i ও ii সঠিক।"
+            {"text": "ঘ) i, ii ও iii", "is_correct": False},
+        ]
     },
     {
-        "serial": 55,
-        "text": "\\(5.67 \\times 10^{-4}\\)-এ সার্থক অঙ্কের সংখ্যা কয়টি?",
+        "serial": 187,
+        "text": "কোনো বস্তুর গতিশক্তি সম্পর্কে নিচের কোন তথ্যগুলো সঠিক?<br>(i) গতিশক্তি $E_k = \\frac{1}{2}mv^2$<br>(ii) ভরবেগের সাথে গতিশক্তির সম্পর্ক $E_k = \\frac{p^2}{2m}$<br>(iii) গতিশক্তি ঋণাত্মক হতে পারে",
+        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>(i) গতিশক্তির সূত্র $E_k = \\frac{1}{2}mv^2$—সঠিক।<br>(ii) যেহেতু $p = mv$, তাই $E_k = \\frac{p^2}{2m}$—সঠিক।<br>(iii) ভর ধনাত্মক এবং বেগের বর্গ অঋণাত্মক হওয়ায় গতিশক্তি কখনো ঋণাত্মক হতে পারে না—ভুল।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক) i ও iii:</strong> (iii) ভুল।<br><strong>গ) ii ও iii:</strong> (iii) ভুল।<br><strong>ঘ) i, ii ও iii:</strong> (iii) ভুল।<br><br><strong>মনে রাখবে:</strong> <strong>গতিশক্তি সর্বদা অঋণাত্মক ($E_k \\ge 0$)।</strong>",
         "options": [
-            {"text": "ক) ৪টি", "is_correct": False},
-            {"text": "খ) ৩টি", "is_correct": True},
-            {"text": "গ) ২টি", "is_correct": False},
-            {"text": "ঘ) ৫টি", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>এখানে 5, 6 এবং 7—এই তিনটি অঙ্কই সার্থক অঙ্ক। বৈজ্ঞানিক রূপের ঘাত অংশটি সার্থক অঙ্ক নির্ধারণে ভূমিকা রাখে না।"
-    },
-    {
-        "serial": 56,
-        "text": "ত্বরণের মাত্রা সমীকরণ নিচের কোনটি?",
-        "options": [
-            {"text": "ক) \\([LT^{-1}]\\)", "is_correct": False},
-            {"text": "খ) \\([MLT^{-2}]\\)", "is_correct": False},
-            {"text": "গ) \\([LT^{-2}]\\)", "is_correct": True},
-            {"text": "ঘ) \\([ML^2T^{-2}]\\)", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>ত্বরণ = বেগ / সময় = \\(\\frac{[LT^{-1}]}{[T]} = [LT^{-2}]\\)"
-    },
-    {
-        "serial": 57,
-        "text": "মেট্রিক পদ্ধতিতে ভরের মূল একক কোনটি?",
-        "options": [
-            {"text": "ক) গ্রাম", "is_correct": False},
-            {"text": "খ) মিলিগ্রাম", "is_correct": False},
-            {"text": "গ) টন", "is_correct": False},
-            {"text": "ঘ) কিলোগ্রাম", "is_correct": True}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>এসআই বা মেট্রিক পদ্ধতিতে ভরের মূল বা প্রমিত একক হলো কিলোগ্রাম (kg)।"
-    },
-    {
-        "serial": 58,
-        "text": "একটি নিরেট লোহার গোলকের ব্যাসার্ধ \\(r = 2 \\text{ cm}\\) হলে এর আয়তন কত হবে? (\\(\\pi \\approx 3.1416\\))",
-        "options": [
-            {"text": "ক) 33.51 cm³", "is_correct": True},
-            {"text": "খ) 12.56 cm³", "is_correct": False},
-            {"text": "গ) 25.13 cm³", "is_correct": False},
-            {"text": "ঘ) 50.26 cm³", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>\\(V = \\frac{4}{3}\\pi r^3 = \\frac{4}{3} \\times 3.1416 \\times (2)^3 = \\frac{4 \\times 3.1416 \\times 8}{3} \\approx 33.51 \\text{ cm}^3\\)"
-    },
-    {
-        "serial": 59,
-        "text": "কোনো রাশি পরিমাপের সময় পরীক্ষকের চোখের ভুল অবস্থানের কারণে যে ত্রুটির সৃষ্টি হয়, তাকে কী বলে?",
-        "options": [
-            {"text": "ক) যান্ত্রিক ত্রুটি", "is_correct": False},
-            {"text": "খ) লম্বন ত্রুটি", "is_correct": True},
-            {"text": "গ) শূন্য ত্রুটি", "is_correct": False},
-            {"text": "ঘ) যাদৃচ্ছিক ত্রুটি", "is_correct": False}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>স্কেলের পাঠ নেওয়ার সময় চোখের দৃষ্টি সঠিকভাবে লম্বভাবে না রেখে বাঁকাভাবে রাখলে যে ত্রুটি হয়, তাকে **লম্বন ত্রুটি (Parallax error)** বলে।"
-    },
-    {
-        "serial": 60,
-        "text": "পদার্থবিজ্ঞানে পরিমাপের গুরুত্ব অপরিসীম। নিচে কোন ক্ষেত্রগুলোতে পরিমাপ সরাসরি জড়িত?<br>i. বৈজ্ঞানিক তত্ত্ব বা সূত্র পরীক্ষা ও যাচাইকরণে<br>ii. দৈনন্দিন কেনাকাটা ও বাণিজ্যিকভাবে পণ্য আদান-প্রদানে<br>iii. নিখুঁত প্রকৌশল ও চিকিৎসাবিজ্ঞানের নানাবিধ যন্ত্র ব্যবহারে<br>নিচের কোনটি সঠিক?",
-        "options": [
-            {"text": "ক) i ও ii", "is_correct": False},
-            {"text": "খ) i ও iii", "is_correct": False},
+            {"text": "ক) i ও iii", "is_correct": False},
+            {"text": "খ) i ও ii", "is_correct": True},
             {"text": "গ) ii ও iii", "is_correct": False},
-            {"text": "ঘ) i, ii ও iii", "is_correct": True}
-        ],
-        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>বিজ্ঞান, বাণিজ্য, প্রকৌশল এবং চিকিৎসাবিজ্ঞান—প্রতিটি ক্ষেত্রেই সঠিক পরিমাপ অপরিহার্য। প্রদত্ত তিনটি বিবৃতিই সঠিক।"
-    }
+            {"text": "ঘ) i, ii ও iii", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 188,
+        "text": "ক্ষমতা ও কর্মদক্ষতার ক্ষেত্রে নিচের কোনগুলো সঠিক?<br>(i) ক্ষমতার মাত্রা $[ML^2T^{-3}]$<br>(ii) $1\\,\\mathrm{HP} = 746\\,\\mathrm{W}$<br>(iii) বাস্তব যন্ত্রের কর্মদক্ষতা $100\\%$ এর বেশি হতে পারে",
+        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>(i) ক্ষমতা = কাজ/সময়। কাজের মাত্রা $[ML^2T^{-2}]$ হওয়ায় ক্ষমতার মাত্রা $[P] = [ML^2T^{-2}]/[T] = [ML^2T^{-3}]$—সঠিক।<br>(ii) প্রচলিত অশ্বক্ষমতার ক্ষেত্রে $1\\,\\mathrm{HP} \\approx 746\\,\\mathrm{W}$—সঠিক।<br>(iii) বাস্তব যন্ত্রের কর্মদক্ষতা $100\\%$-এর বেশি হতে পারে না। বাস্তব যন্ত্রে বিভিন্ন শক্তিক্ষয়ের কারণে কর্মদক্ষতা সাধারণত $100\\%$-এর কম—ভুল।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক) i ও iii:</strong> (iii) ভুল।<br><strong>খ) ii ও iii:</strong> (iii) ভুল।<br><strong>ঘ) i, ii ও iii:</strong> (iii) ভুল।<br><br><strong>মনে রাখবে:</strong> কর্মদক্ষতা $100\\%$-এর বেশি হতে পারে না; আদর্শ ক্ষতিহীন যন্ত্রের কর্মদক্ষতা $100\\%$ হতে পারে।",
+        "options": [
+            {"text": "ক) i ও iii", "is_correct": False},
+            {"text": "খ) ii ও iii", "is_correct": False},
+            {"text": "গ) i ও ii", "is_correct": True},
+            {"text": "ঘ) i, ii ও iii", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 189,
+        "text": "নবায়নযোগ্য শক্তির উৎসের বৈশিষ্ট্য হলো—<br>(i) প্রাকৃতিক প্রক্রিয়ায় পুনরায় পূরণ হয়<br>(ii) অনেক ক্ষেত্রে জীবাশ্ম জ্বালানির তুলনায় কার্বন নিঃসরণ কম<br>(iii) কয়লা ও খনিজ তেল এর প্রধান উদাহরণ",
+        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>(i) সৌর, বায়ু ও জলবিদ্যুতের মতো উৎস প্রাকৃতিক প্রক্রিয়ায় পুনরায় পূরণ হয়—সঠিক।<br>(ii) অনেক নবায়নযোগ্য শক্তির উৎসে জীবাশ্ম জ্বালানির তুলনায় কার্বন নিঃসরণ কম—সঠিক।<br>(iii) কয়লা ও খনিজ তেল অনবায়নযোগ্য জীবাশ্ম জ্বালানি—ভুল।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক) i ও iii:</strong> (iii) ভুল।<br><strong>খ) ii ও iii:</strong> (iii) ভুল।<br><strong>গ) i, ii ও iii:</strong> (iii) ভুল।<br><br><strong>মনে রাখবে:</strong> কয়লা, তেল ও গ্যাস <strong>অনবায়নযোগ্য</strong>; সৌর, বায়ু ও জলবিদ্যুৎ <strong>নবায়নযোগ্য</strong> শক্তির উৎস।",
+        "options": [
+            {"text": "ক) i ও iii", "is_correct": False},
+            {"text": "খ) ii ও iii", "is_correct": False},
+            {"text": "গ) i, ii ও iii", "is_correct": False},
+            {"text": "ঘ) i ও ii", "is_correct": True},
+        ]
+    },
+    {
+        "serial": 190,
+        "text": "একটি বস্তুকে $h$ উচ্চতা থেকে মুক্তভাবে ছেড়ে দিলে (বায়ুর বাধা উপেক্ষা করলে)—<br>(i) নিচে নামার সাথে সাথে বিভব শক্তি কমে<br>(ii) নিচে নামার সাথে সাথে গতিশক্তি বাড়ে<br>(iii) যেকোনো উচ্চতায় মোট যান্ত্রিক শক্তি ধ্রুবক থাকে",
+        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>(i) উচ্চতা কমার সাথে $E_p = mgh$ কমে—সঠিক।<br>(ii) মুক্তভাবে নিচে নামার সময় বেগ বাড়ে, তাই $E_k = \\frac{1}{2}mv^2$ বাড়ে—সঠিক।<br>(iii) বায়ুর বাধা উপেক্ষা করলে মোট যান্ত্রিক শক্তি $E_k + E_p$ ধ্রুবক থাকে—সঠিক।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>খ) i ও ii:</strong> (iii) বাদ পড়েছে, অথচ এটিও সঠিক।<br><strong>গ) i ও iii:</strong> (ii) বাদ পড়েছে, অথচ এটিও সঠিক।<br><strong>ঘ) ii ও iii:</strong> (i) বাদ পড়েছে, অথচ এটিও সঠিক।<br><br><strong>মনে রাখবে:</strong> <strong>মুক্ত পতনে বিভব শক্তি কমে, গতিশক্তি বাড়ে, মোট যান্ত্রিক শক্তি ধ্রুবক থাকে।</strong>",
+        "options": [
+            {"text": "ক) i, ii ও iii", "is_correct": True},
+            {"text": "খ) i ও ii", "is_correct": False},
+            {"text": "গ) i ও iii", "is_correct": False},
+            {"text": "ঘ) ii ও iii", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 191,
+        "text": "<strong>নিচের উদ্দীপকটি পড়ে ১৯১ ও ১৯২ নম্বর প্রশ্নের উত্তর দাও:</strong><br>$4\\,\\mathrm{kg}$ ভরের একটি বস্তুর ওপর $20\\,\\mathrm{N}$ বল প্রয়োগ করে বলের দিকে $5\\,\\mathrm{m}$ সরানো হলো।<br><br>বল দ্বারা কৃতকাজের পরিমাণ কত?",
+        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>বল ও সরণ একই দিকে হওয়ায় কৃতকাজ $W = Fs = 20 \\times 5 = 100\\,\\mathrm{J}$।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক)</strong> $80\\,\\mathrm{J}$ সঠিক গুণফল নয়।<br><strong>গ)</strong> $25\\,\\mathrm{J}$ হলো $20 + 5$।<br><strong>ঘ)</strong> $400\\,\\mathrm{J}$ হলো $100 \\times 4$।<br><br><strong>মনে রাখবে:</strong> বল ও সরণ একই দিকে হলে $W = Fs$।",
+        "options": [
+            {"text": "ক) $80\\,\\mathrm{J}$", "is_correct": False},
+            {"text": "খ) $100\\,\\mathrm{J}$", "is_correct": True},
+            {"text": "গ) $25\\,\\mathrm{J}$", "is_correct": False},
+            {"text": "ঘ) $400\\,\\mathrm{J}$", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 192,
+        "text": "<strong>পূর্বের উদ্দীপকের আলোকে উত্তর দাও:</strong><br>বস্তুটি স্থির অবস্থা থেকে যাত্রা শুরু করলে এবং ঘর্ষণ বল উপেক্ষা করলে $5\\,\\mathrm{m}$ সরণের পর এর বেগ কত হবে?",
+        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>কাজ-শক্তি উপপাদ্য অনুযায়ী, $E_k = W = 100\\,\\mathrm{J}$। আবার $E_k = \\frac{1}{2}mv^2$।<br>সুতরাং, $100 = \\frac{1}{2} \\times 4 \\times v^2 = 2v^2$।<br>অতএব, $v^2 = 50$ এবং $v = \\sqrt{50} = 5\\sqrt{2}\\,\\mathrm{m\\,s^{-1}}$।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক)</strong> $5\\,\\mathrm{m\\,s^{-1}}$ হলে গতিশক্তি হতো $50\\,\\mathrm{J}$।<br><strong>খ)</strong> $10\\,\\mathrm{m\\,s^{-1}}$ হলে গতিশক্তি হতো $200\\,\\mathrm{J}$।<br><strong>ঘ)</strong> $50$ হলো $v^2$-এর মান, বেগের মান নয়।<br><br><strong>মনে রাখবে:</strong> $v = \\sqrt{\\frac{2E_k}{m}}$।",
+        "options": [
+            {"text": "ক) $5\\,\\mathrm{m\\,s^{-1}}$", "is_correct": False},
+            {"text": "খ) $10\\,\\mathrm{m\\,s^{-1}}$", "is_correct": False},
+            {"text": "গ) $5\\sqrt{2}\\,\\mathrm{m\\,s^{-1}}$", "is_correct": True},
+            {"text": "ঘ) $50\\,\\mathrm{m\\,s^{-1}}$", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 193,
+        "text": "<strong>নিচের উদ্দীপকটি পড়ে ১৯৩ ও ১৯৪ নম্বর প্রশ্নের উত্তর দাও:</strong><br>একটি মোটর পাম্প $20\\,\\mathrm{s}$-এ $500\\,\\mathrm{kg}$ পানি $12\\,\\mathrm{m}$ উঁচু ছাদের ট্যাংকে তোলে। পাম্পটির মোট প্রদত্ত ক্ষমতা $4\\,\\mathrm{kW}$। ($g = 10\\,\\mathrm{m\\,s^{-2}}$)<br><br>পাম্পটির কার্যকর ক্ষমতা কত?",
+        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>পানির ওপর সম্পন্ন কার্যকর কাজ $W = mgh = 500 \\times 10 \\times 12 = 60000\\,\\mathrm{J}$।<br>কার্যকর ক্ষমতা $P_{\\text{কার্যকর}} = \\frac{W}{t} = \\frac{60000}{20} = 3000\\,\\mathrm{W}$ (বা $3\\,\\mathrm{kW}$)।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক)</strong> $60000\\,\\mathrm{J}$ হলো মোট কার্যকর কাজ, ক্ষমতা নয়।<br><strong>খ)</strong> $1500\\,\\mathrm{W}$ সঠিক হিসাবের অর্ধেক মান।<br><strong>গ)</strong> $4000\\,\\mathrm{W}$ হলো পাম্পটির মোট প্রদত্ত ক্ষমতা।<br><br><strong>মনে রাখবে:</strong> $P_{\\text{কার্যকর}} = \\frac{mgh}{t}$।",
+        "options": [
+            {"text": "ক) $60000\\,\\mathrm{W}$", "is_correct": False},
+            {"text": "খ) $1500\\,\\mathrm{W}$", "is_correct": False},
+            {"text": "গ) $4000\\,\\mathrm{W}$", "is_correct": False},
+            {"text": "ঘ) $3000\\,\\mathrm{W}$", "is_correct": True},
+        ]
+    },
+    {
+        "serial": 194,
+        "text": "<strong>পূর্বের উদ্দীপকের আলোকে উত্তর দাও:</strong><br>পাম্পটির কর্মদক্ষতা কত?",
+        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>কার্যকর ক্ষমতা $P_{\\text{কার্যকর}} = 3000\\,\\mathrm{W} = 3\\,\\mathrm{kW}$ এবং মোট প্রদত্ত ক্ষমতা $P_{\\text{মোট}} = 4\\,\\mathrm{kW}$।<br>সুতরাং কর্মদক্ষতা $\\eta = \\frac{P_{\\text{কার্যকর}}}{P_{\\text{মোট}}} \\times 100\\% = \\frac{3}{4} \\times 100\\% = 75\\%$।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>খ)</strong> $25\\%$ হলো অপচয়কৃত ক্ষমতার শতকরা হার।<br><strong>গ)</strong> $80\\%$ সঠিক অনুপাত নয়।<br><strong>ঘ)</strong> $133.33\\%$ কার্যকর ও মোট ক্ষমতার অনুপাত উল্টো করলে পাওয়া যায়।<br><br><strong>মনে রাখবে:</strong> $\\eta = \\frac{P_{\\text{কার্যকর}}}{P_{\\text{মোট}}} \\times 100\\%$।",
+        "options": [
+            {"text": "ক) $75\\%$", "is_correct": True},
+            {"text": "খ) $25\\%$", "is_correct": False},
+            {"text": "গ) $80\\%$", "is_correct": False},
+            {"text": "ঘ) $133.33\\%$", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 195,
+        "text": "<strong>নিচের উদ্দীপকটি পড়ে ১৯৫ ও ১৯৬ নম্বর প্রশ্নের উত্তর দাও:</strong><br>$2\\,\\mathrm{kg}$ ভরের একটি বস্তুকে ভূমি থেকে $40\\,\\mathrm{m}$ উঁচু থেকে ছেড়ে দেওয়া হলো। ($g = 10\\,\\mathrm{m\\,s^{-2}}$)<br><br>বস্তুটির প্রাথমিক বিভব শক্তি কত?",
+        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>প্রাথমিক বিভব শক্তি $E_p = mgh = 2 \\times 10 \\times 40 = 800\\,\\mathrm{J}$।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক)</strong> $80\\,\\mathrm{J}$-এ একটি শূন্য কম।<br><strong>গ)</strong> $400\\,\\mathrm{J}$ সঠিক মানের অর্ধেক।<br><strong>ঘ)</strong> $1600\\,\\mathrm{J}$ সঠিক মানের দ্বিগুণ।<br><br><strong>মনে রাখবে:</strong> $E_p = mgh$।",
+        "options": [
+            {"text": "ক) $80\\,\\mathrm{J}$", "is_correct": False},
+            {"text": "খ) $800\\,\\mathrm{J}$", "is_correct": True},
+            {"text": "গ) $400\\,\\mathrm{J}$", "is_correct": False},
+            {"text": "ঘ) $1600\\,\\mathrm{J}$", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 196,
+        "text": "<strong>পূর্বের উদ্দীপকের আলোকে উত্তর দাও:</strong><br>ভূমি থেকে $10\\,\\mathrm{m}$ উচ্চতায় পৌঁছালে (বায়ুর বাধা উপেক্ষা করলে) বস্তুটির গতিশক্তি ও বিভব শক্তির অনুপাত ($E_k : E_p$) কত হবে?",
+        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>$10\\,\\mathrm{m}$ উচ্চতায় বিভব শক্তি $E_p = 2 \\times 10 \\times 10 = 200\\,\\mathrm{J}$।<br>মোট যান্ত্রিক শক্তি $800\\,\\mathrm{J}$ ধ্রুবক থাকায় গতিশক্তি $E_k = 800 - 200 = 600\\,\\mathrm{J}$।<br>অতএব, $E_k : E_p = 600 : 200 = 3 : 1$।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক)</strong> $1 : 3$ হলো $E_p : E_k$; কিন্তু প্রশ্নে $E_k : E_p$ চাওয়া হয়েছে।<br><strong>খ)</strong> $1 : 1$ হয় $20\\,\\mathrm{m}$ উচ্চতায়।<br><strong>ঘ)</strong> $4 : 1$ সঠিক অনুপাত নয়।<br><br><strong>মনে রাখবে:</strong> প্রশ্নে যে অনুপাত ($E_k : E_p$ নাকি $E_p : E_k$) চাওয়া হয়েছে, ক্রম ঠিক রেখে তা লিখতে হবে।",
+        "options": [
+            {"text": "ক) $1 : 3$", "is_correct": False},
+            {"text": "খ) $1 : 1$", "is_correct": False},
+            {"text": "গ) $3 : 1$", "is_correct": True},
+            {"text": "ঘ) $4 : 1$", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 197,
+        "text": "<strong>নিচের উদ্দীপকটি পড়ে ১৯৭ ও ১৯৮ নম্বর প্রশ্নের উত্তর দাও:</strong><br>একটি গাড়ি অনুভূমিক পথে $15\\,\\mathrm{m\\,s^{-1}}$ সমবেগে চলছে। ইঞ্জিন কর্তৃক প্রযুক্ত বল $600\\,\\mathrm{N}$।<br><br>ইঞ্জিনের কার্যকর ক্ষমতা কত?",
+        "explanation": "<strong>সঠিক উত্তর: ঘ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>বল ও বেগ একই দিকে হওয়ায় ক্ষমতা $P = Fv = 600 \\times 15 = 9000\\,\\mathrm{W}$ (বা $9\\,\\mathrm{kW}$)।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক)</strong> $40\\,\\mathrm{W}$ হলো $\\frac{600}{15}$, যা ক্ষমতার সূত্র নয়।<br><strong>খ)</strong> $600\\,\\mathrm{W}$ হলো বলের সংখ্যামানকে ক্ষমতা হিসেবে ধরে নেওয়া।<br><strong>গ)</strong> $4500\\,\\mathrm{W}$ সঠিক মানের অর্ধেক।<br><br><strong>মনে রাখবে:</strong> বল ও বেগ একই দিকে হলে ক্ষমতা <strong>$P = Fv$</strong>।",
+        "options": [
+            {"text": "ক) $40\\,\\mathrm{W}$", "is_correct": False},
+            {"text": "খ) $600\\,\\mathrm{W}$", "is_correct": False},
+            {"text": "গ) $4500\\,\\mathrm{W}$", "is_correct": False},
+            {"text": "ঘ) $9000\\,\\mathrm{W}$", "is_correct": True},
+        ]
+    },
+    {
+        "serial": 198,
+        "text": "<strong>পূর্বের উদ্দীপকের আলোকে উত্তর দাও:</strong><br>গাড়িটি এই ক্ষমতা নিয়ে $2\\,\\mathrm{min}$ চললে মোট কত কাজ সম্পন্ন করবে?",
+        "explanation": "<strong>সঠিক উত্তর: ক</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>সময় $t = 2\\,\\mathrm{min} = 2 \\times 60 = 120\\,\\mathrm{s}$। ক্ষমতা $P = 9000\\,\\mathrm{W}$।<br>সুতরাং মোট কৃতকাজ $W = Pt = 9000 \\times 120 = 1080000\\,\\mathrm{J}$ (বা $1.08 \\times 10^6\\,\\mathrm{J}$)।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>খ)</strong> $18000\\,\\mathrm{J}$ হলো $2\\,\\mathrm{s}$-এ সম্পন্ন কাজ।<br><strong>গ)</strong> $540000\\,\\mathrm{J}$ হলো $1\\,\\mathrm{min}$-এ সম্পন্ন কাজ।<br><strong>ঘ)</strong> $108000\\,\\mathrm{J}$ সঠিক মানের দশ ভাগের এক ভাগ।<br><br><strong>মনে রাখবে:</strong> মিনিটকে অবশ্যই সেকেন্ডে ($\\times 60$) রূপান্তর করতে হবে।",
+        "options": [
+            {"text": "ক) $1080000\\,\\mathrm{J}$", "is_correct": True},
+            {"text": "খ) $18000\\,\\mathrm{J}$", "is_correct": False},
+            {"text": "গ) $540000\\,\\mathrm{J}$", "is_correct": False},
+            {"text": "ঘ) $108000\\,\\mathrm{J}$", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 199,
+        "text": "<strong>নিচের উদ্দীপকটি পড়ে ১৯৯ ও ২০০ নম্বর প্রশ্নের উত্তর দাও:</strong><br>$10\\,\\mathrm{kg}$ ভরের একটি বস্তুর গতিশক্তি $500\\,\\mathrm{J}$।<br><br>বস্তুটির বেগ কত?",
+        "explanation": "<strong>সঠিক উত্তর: খ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>গতিশক্তি $E_k = \\frac{1}{2}mv^2$।<br>অর্থাৎ, $500 = \\frac{1}{2} \\times 10 \\times v^2 = 5v^2$।<br>সুতরাং, $v^2 = 100$ এবং $v = 10\\,\\mathrm{m\\,s^{-1}}$।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক)</strong> $5\\,\\mathrm{m\\,s^{-1}}$ হলে গতিশক্তি হতো $125\\,\\mathrm{J}$।<br><strong>গ)</strong> $20\\,\\mathrm{m\\,s^{-1}}$ হলে গতিশক্তি হতো $2000\\,\\mathrm{J}$।<br><strong>ঘ)</strong> $100$ হলো $v^2$-এর সংখ্যামান; বেগের মান নয়।<br><br><strong>মনে রাখবে:</strong> $v = \\sqrt{\\frac{2E_k}{m}}$।",
+        "options": [
+            {"text": "ক) $5\\,\\mathrm{m\\,s^{-1}}$", "is_correct": False},
+            {"text": "খ) $10\\,\\mathrm{m\\,s^{-1}}$", "is_correct": True},
+            {"text": "গ) $20\\,\\mathrm{m\\,s^{-1}}$", "is_correct": False},
+            {"text": "ঘ) $100\\,\\mathrm{m\\,s^{-1}}$", "is_correct": False},
+        ]
+    },
+    {
+        "serial": 200,
+        "text": "<strong>পূর্বের উদ্দীপকের আলোকে উত্তর দাও:</strong><br>বস্তুটির ভরবেগ কত?",
+        "explanation": "<strong>সঠিক উত্তর: গ</strong><br><strong>সহজ ব্যাখ্যা:</strong><br>ভর $m = 10\\,\\mathrm{kg}$ এবং বেগ $v = 10\\,\\mathrm{m\\,s^{-1}}$।<br>সুতরাং ভরবেগ $p = mv = 10 \\times 10 = 100\\,\\mathrm{kg\\,m\\,s^{-1}}$।<br>অথবা, $p = \\sqrt{2mE_k} = \\sqrt{2 \\times 10 \\times 500} = 100\\,\\mathrm{kg\\,m\\,s^{-1}}$।<br><br><strong>কেন অন্যগুলো ভুল:</strong><br><strong>ক)</strong> $50\\,\\mathrm{kg\\,m\\,s^{-1}}$ সঠিক মানের অর্ধেক।<br><strong>খ)</strong> $20\\,\\mathrm{kg\\,m\\,s^{-1}}$ হলো ভর ও বেগের সংখ্যামান যোগ করলে পাওয়া যায়, যা ভরবেগের সূত্র নয়।<br><strong>ঘ)</strong> $500$ হলো গতিশক্তির সংখ্যামান, ভরবেগ নয়।<br><br><strong>মনে রাখবে:</strong> ভরবেগ $p = mv$ অথবা $p = \\sqrt{2mE_k}$।",
+        "options": [
+            {"text": "ক) $50\\,\\mathrm{kg\\,m\\,s^{-1}}$", "is_correct": False},
+            {"text": "খ) $20\\,\\mathrm{kg\\,m\\,s^{-1}}$", "is_correct": False},
+            {"text": "গ) $100\\,\\mathrm{kg\\,m\\,s^{-1}}$", "is_correct": True},
+            {"text": "ঘ) $500\\,\\mathrm{kg\\,m\\,s^{-1}}$", "is_correct": False},
+        ]
+    },
 ]
 
-for data in questions_data:
-    question, created = Question.objects.update_or_create(
-        quiz=quiz_instance,
-        serial_number=data["serial"],
+
+# ============================================================
+# VALIDATION — BEFORE DATABASE WRITE
+# ============================================================
+
+expected_serials = set(range(186, 201))
+actual_serial_list = [item["serial"] for item in batch_6_mcqs]
+actual_serials = set(actual_serial_list)
+
+# মোট প্রশ্নসংখ্যা যাচাই
+if len(batch_6_mcqs) != 15:
+    raise ValueError(
+        f"Question count validation failed. Expected 15, got {len(batch_6_mcqs)}"
+    )
+
+# Duplicate serial যাচাই
+if len(actual_serial_list) != len(actual_serials):
+    raise ValueError(f"Duplicate serials detected: {actual_serial_list}")
+
+# Serial range যাচাই
+if actual_serials != expected_serials:
+    raise ValueError(
+        f"Serial validation failed. Expected {expected_serials}, got {actual_serials}"
+    )
+
+# প্রতিটি প্রশ্নের গঠন ও অপশন যাচাই
+for data in batch_6_mcqs:
+
+    if not isinstance(data.get("text"), str) or not data["text"].strip():
+        raise ValueError(
+            f"Empty or invalid question text at serial {data['serial']}"
+        )
+
+    if not isinstance(data.get("explanation"), str) or not data["explanation"].strip():
+        raise ValueError(
+            f"Empty or invalid explanation at serial {data['serial']}"
+        )
+
+    options = data.get("options")
+
+    if not isinstance(options, list) or len(options) != 4:
+        raise ValueError(
+            f"Serial {data['serial']} must have exactly 4 options."
+        )
+
+    correct_count = sum(
+        1 for opt in options if opt.get("is_correct") is True
+    )
+
+    if correct_count != 1:
+        raise ValueError(
+            f"Serial {data['serial']} must have exactly 1 correct option; "
+            f"found {correct_count}."
+        )
+
+    for index, opt in enumerate(options, start=1):
+
+        if not isinstance(opt.get("text"), str) or not opt["text"].strip():
+            raise ValueError(
+                f"Empty or invalid option text at serial {data['serial']}, "
+                f"option {index}."
+            )
+
+        if not isinstance(opt.get("is_correct"), bool):
+            raise ValueError(
+                f"Invalid is_correct value at serial {data['serial']}, "
+                f"option {index}."
+            )
+
+
+# ============================================================
+# DATABASE INSERT / UPDATE LOOP (TRANSACTION ATOMIC)
+# ============================================================
+
+with transaction.atomic():
+
+    target_chapter = Chapter.objects.get(id=4)
+
+    # নির্দিষ্ট শিরোনামের Quiz নির্বাচন বা তৈরি
+    quiz_instance, quiz_created = Quiz.objects.get_or_create(
+        chapter=target_chapter,
+        title=QUIZ_TITLE,
         defaults={
-            "text": data["text"],
-            "explanation": data["explanation"]
+            "description": QUIZ_DESCRIPTION
         }
     )
 
-    question.options.all().delete()
-    for option_data in data["options"]:
-        Option.objects.create(
-            question=question,
-            text=option_data["text"],
-            is_correct=option_data["is_correct"]
+    for data in batch_6_mcqs:
+
+        question_obj, created = Question.objects.update_or_create(
+            quiz=quiz_instance,
+            serial_number=data["serial"],
+            defaults={
+                "text": data["text"],
+                "question_type": "mcq",
+                "explanation": data["explanation"],
+                "order_number": data["serial"],
+                "loop_serial": data["serial"],
+            }
         )
 
-print("Chapter 2: Questions 31 to 60 updated successfully!")
+        # পুরোনো অপশন সরিয়ে নতুন অপশন সংরক্ষণ
+        Option.objects.filter(question=question_obj).delete()
+
+        for opt in data["options"]:
+            Option.objects.create(
+                question=question_obj,
+                text=opt["text"],
+                is_correct=opt["is_correct"]
+            )
+
+        print(
+            f"Chapter 4 MCQ Batch 6 — Serial {data['serial']} — "
+            f"{'Created' if created else 'Updated'} successfully."
+        )
+
+
+print("\n================================================")
+print("Physics Chapter 4 — MCQ Batch 6 (Serial 186–200)")
+print("Total Questions: 15")
+print("Validation: Passed")
+print("Inserted / Updated Cleanly!")
+print("================================================")
